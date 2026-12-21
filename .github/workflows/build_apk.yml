@@ -1,36 +1,9 @@
-name: AI Repo Audit
-
-on:
-  pull_request:
-  workflow_dispatch:
-
-permissions:
-  contents: read
-  pull-requests: write
-
-jobs:
-  audit:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Collect project snapshot
-        run: |
-          {
-            echo "=== pubspec.yaml ==="
-            cat pubspec.yaml 2>/dev/null || true
-            echo "=== build_apk.yml ==="
-            cat .github/workflows/build_apk.yml 2>/dev/null || true
-            echo "=== android structure ==="
-            find android -maxdepth 4 2>/dev/null || echo "NO_ANDROID_DIR"
-          } > /tmp/repo_snapshot.txt
-
       - name: Gemini API Repo Audit
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           python3 - <<'PY'
-          import json, os, urllib.request
+          import json, os, urllib.error, urllib.request
 
           key = os.environ.get("GEMINI_API_KEY", "").strip()
           if not key:
@@ -46,13 +19,34 @@ jobs:
               "3) خطوات الإصلاح العملية بالترتيب.\n\n" + snapshot
           )
 
-          url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={key}"
-          payload = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode("utf-8")
-          req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"})
+          models = [
+              "gemini-2.5-flash",
+              "gemini-2.0-flash",
+              "gemini-1.5-flash-latest",
+          ]
 
-          with urllib.request.urlopen(req, timeout=60) as resp:
-              data = json.loads(resp.read().decode("utf-8"))
+          last_err = None
+          for model in models:
+              url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}"
+              payload = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode("utf-8")
+              req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"})
+              try:
+                  with urllib.request.urlopen(req, timeout=60) as resp:
+                      data = json.loads(resp.read().decode("utf-8"))
+                  print(data["candidates"][0]["content"]["parts"][0]["text"])
+                  raise SystemExit(0)
+              except urllib.error.HTTPError as e:
+                  last_err = (model, e.code, e.read().decode("utf-8", errors="replace")[:500])
+                  if e.code != 404:
+                      break
 
-          text = data["candidates"][0]["content"]["parts"][0]["text"]
-          print(text)
+          list_url = f"https://generativelanguage.googleapis.com/v1beta/models?key={key}"
+          try:
+              with urllib.request.urlopen(list_url, timeout=30) as resp:
+                  avail = [m.get("name") for m in json.loads(resp.read().decode("utf-8")).get("models", [])]
+              print("Available models:", avail[:15])
+          except Exception as ex:
+              print("ListModels failed:", ex)
+
+          raise SystemExit(f"Audit failed. Last error: {last_err}")
           PY
