@@ -1,52 +1,33 @@
-      - name: Gemini API Repo Audit
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+name: Build APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Ensure Android project files exist
         run: |
-          python3 - <<'PY'
-          import json, os, urllib.error, urllib.request
+          if [ ! -f android/app/build.gradle ] && [ ! -f android/app/build.gradle.kts ]; then
+            flutter create --platforms=android .
+          fi
 
-          key = os.environ.get("GEMINI_API_KEY", "").strip()
-          if not key:
-              raise SystemExit("GEMINI_API_KEY is empty")
+      - name: Install dependencies
+        run: flutter pub get
 
-          with open("/tmp/repo_snapshot.txt", "r", encoding="utf-8", errors="replace") as f:
-              snapshot = f.read()[:30000]
-
-          prompt = (
-              "افحص ملفات مشروع Flutter التالي وحدد بدقة:\n"
-              "1) تعارضات الحزم في pubspec.yaml (خصوصاً intl وflutter_localizations).\n"
-              "2) غياب ملفات الأندرويد الأساسية أو مشاكل build_apk.yml.\n"
-              "3) خطوات الإصلاح العملية بالترتيب.\n\n" + snapshot
-          )
-
-          models = [
-              "gemini-2.5-flash",
-              "gemini-2.0-flash",
-              "gemini-1.5-flash-latest",
-          ]
-
-          last_err = None
-          for model in models:
-              url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={key}"
-              payload = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode("utf-8")
-              req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"})
-              try:
-                  with urllib.request.urlopen(req, timeout=60) as resp:
-                      data = json.loads(resp.read().decode("utf-8"))
-                  print(data["candidates"][0]["content"]["parts"][0]["text"])
-                  raise SystemExit(0)
-              except urllib.error.HTTPError as e:
-                  last_err = (model, e.code, e.read().decode("utf-8", errors="replace")[:500])
-                  if e.code != 404:
-                      break
-
-          list_url = f"https://generativelanguage.googleapis.com/v1beta/models?key={key}"
-          try:
-              with urllib.request.urlopen(list_url, timeout=30) as resp:
-                  avail = [m.get("name") for m in json.loads(resp.read().decode("utf-8")).get("models", [])]
-              print("Available models:", avail[:15])
-          except Exception as ex:
-              print("ListModels failed:", ex)
-
-          raise SystemExit(f"Audit failed. Last error: {last_err}")
-          PY
+      - name: Build APK
+        run: flutter build apk --release
