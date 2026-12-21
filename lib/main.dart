@@ -12,7 +12,6 @@ import 'features/posts/presentation/create_post_sheet.dart';
 import 'features/profile/presentation/profile_screen.dart';
 import 'features/search/presentation/discover_screen.dart';
 import 'features/settings/presentation/settings_hub_screen.dart';
-import 'services/sound_service.dart';
 import 'shared/widgets/nadeem_bottom_nav.dart';
 
 const String kSupabaseUrl = String.fromEnvironment(
@@ -27,7 +26,6 @@ const String kSupabaseAnonKey = String.fromEnvironment(
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await SoundService.init();
 
   await Supabase.initialize(
     url: kSupabaseUrl,
