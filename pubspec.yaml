@@ -56,3 +56,26 @@ flutter_native_splash:
   android_12:
     color: "#007C86"
     image: assets/images/nadeem_splash_logo.png
+name: nadeem
+description: NADEEM social application built with Flutter and Supabase.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: ^0.20.2
+  cupertino_icons: ^1.0.8
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
