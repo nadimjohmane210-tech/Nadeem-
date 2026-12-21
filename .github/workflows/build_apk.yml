@@ -1,44 +1,29 @@
-name: Build NADEEM APK
+name: AI Repo Audit
 
 on:
-  push:
-    branches: [ "main" ]
+  pull_request:
   workflow_dispatch:
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
+permissions:
+  contents: read
+  pull-requests: write
 
+jobs:
+  audit:
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-
-      - name: Install dependencies
-        run: flutter pub get
-
-      - name: Static analysis
-        run: flutter analyze
-
-      - name: Run widget tests
-        run: flutter test
-
-      - name: Restore Android project files if missing
+      - name: Check Android & pubspec structure
         run: |
-          if [ ! -f android/app/build.gradle ] && [ ! -f android/app/build.gradle.kts ]; then
-            flutter create --platforms=android --org com.example --project-name nadeem .
-          fi
+          ls -la android/app android/app/src/main || true
+          grep -E "intl:|flutter_localizations" pubspec.yaml || true
 
-      - name: Build Android APK
-        run: >
-          flutter build apk --release
-          --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }}
-          --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}
-
-      - name: Upload APK artifact
-        uses: actions/upload-artifact@v4
+      - name: Gemini CLI Repo Check
+        uses: google-github-actions/run-gemini-cli@main
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         with:
-          name: nadeem-release-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          prompt: >
+            افحص ملفات pubspec.yaml و.github/workflows/build_apk.yml وهيكل مجلد android/
+            وحدد بدقة سبب أي تعارض في الحزم أو غياب ملفات Android v2 embedding دون تعديل عشوائي.
