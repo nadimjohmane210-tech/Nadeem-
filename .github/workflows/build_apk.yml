@@ -14,16 +14,45 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Check Android & pubspec structure
+      - name: Collect project snapshot
         run: |
-          ls -la android/app android/app/src/main || true
-          grep -E "intl:|flutter_localizations" pubspec.yaml || true
+          {
+            echo "=== pubspec.yaml ==="
+            cat pubspec.yaml 2>/dev/null || true
+            echo "=== build_apk.yml ==="
+            cat .github/workflows/build_apk.yml 2>/dev/null || true
+            echo "=== android structure ==="
+            find android -maxdepth 4 2>/dev/null || echo "NO_ANDROID_DIR"
+          } > /tmp/repo_snapshot.txt
 
-      - name: Gemini CLI Repo Check
-        uses: google-github-actions/run-gemini-cli@main
+      - name: Gemini API Repo Audit
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        with:
-          prompt: >
-            افحص ملفات pubspec.yaml و.github/workflows/build_apk.yml وهيكل مجلد android/
-            وحدد بدقة سبب أي تعارض في الحزم أو غياب ملفات Android v2 embedding دون تعديل عشوائي.
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+
+          key = os.environ.get("GEMINI_API_KEY", "").strip()
+          if not key:
+              raise SystemExit("GEMINI_API_KEY is empty")
+
+          with open("/tmp/repo_snapshot.txt", "r", encoding="utf-8", errors="replace") as f:
+              snapshot = f.read()[:30000]
+
+          prompt = (
+              "افحص ملفات مشروع Flutter التالي وحدد بدقة:\n"
+              "1) تعارضات الحزم في pubspec.yaml (خصوصاً intl وflutter_localizations).\n"
+              "2) غياب ملفات الأندرويد الأساسية أو مشاكل build_apk.yml.\n"
+              "3) خطوات الإصلاح العملية بالترتيب.\n\n" + snapshot
+          )
+
+          url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={key}"
+          payload = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode("utf-8")
+          req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"})
+
+          with urllib.request.urlopen(req, timeout=60) as resp:
+              data = json.loads(resp.read().decode("utf-8"))
+
+          text = data["candidates"][0]["content"]["parts"][0]["text"]
+          print(text)
+          PY
