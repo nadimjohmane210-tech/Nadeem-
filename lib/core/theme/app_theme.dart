@@ -24,7 +24,7 @@ class AppTheme {
         bodyColor: AppColors.lightText,
         displayColor: AppColors.lightText,
       ),
-      cardTheme: CardThemeData(
+      cardTheme: CardTheme(
         color: AppColors.lightSurface,
         elevation: 0,
         shape: RoundedRectangleBorder(
@@ -59,7 +59,7 @@ class AppTheme {
         bodyColor: AppColors.darkText,
         displayColor: AppColors.darkText,
       ),
-      cardTheme: CardThemeData(
+      cardTheme: CardTheme(
         color: AppColors.darkSurface,
         elevation: 0,
         shape: RoundedRectangleBorder(
