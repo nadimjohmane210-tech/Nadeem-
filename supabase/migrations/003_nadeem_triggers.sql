@@ -15,34 +15,14 @@ begin
     nullif(lower(trim(new.raw_user_meta_data->>'username')), ''),
     'nadeem_' || substr(new.id::text, 1, 8)
   );
-  while exists (
-    select 1 from public.profiles where username = v_username
-  ) loop
-    v_username := 'nadeem_' || substr(new.id::text, 1, 8) || '_' ||
-      floor(random() * 9000 + 1000)::int::text;
-  end loop;
   v_full_name := coalesce(
     nullif(trim(new.raw_user_meta_data->>'full_name'), ''),
     'مستخدم نديم'
   );
 
-  begin
-    insert into public.profiles (id, username, full_name)
-    values (new.id, v_username, v_full_name)
-    on conflict (id) do nothing;
-  exception when unique_violation then
-    for attempt in 1..100 loop
-      v_username := 'nadeem_' || substr(new.id::text, 1, 8) || '_' || attempt::text;
-      begin
-        insert into public.profiles (id, username, full_name)
-        values (new.id, v_username, v_full_name)
-        on conflict (id) do nothing;
-        exit;
-      exception when unique_violation then
-        null;
-      end;
-    end loop;
-  end;
+  insert into public.profiles (id, username, full_name)
+  values (new.id, v_username, v_full_name)
+  on conflict (id) do nothing;
 
   insert into public.user_private (user_id, email)
   values (new.id, coalesce(new.email, ''))
