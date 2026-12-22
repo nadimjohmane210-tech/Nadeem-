@@ -1,5 +1,6 @@
 
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -39,7 +40,7 @@ Future<void> main() async {
 
     await Supabase.initialize(
       url: kSupabaseUrl,
-      publishableKey: kSupabaseAnonKey,
+      anonKey: kSupabaseAnonKey,
     );
 
     runApp(const ProviderScope(child: NadeemApp()));
@@ -120,6 +121,11 @@ class NadeemApp extends ConsumerWidget {
         Locale('ar'),
         Locale('en'),
       ],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       theme: AppTheme.lightTheme(),
       darkTheme: AppTheme.darkTheme(),
       themeMode: settings.themeMode,
@@ -147,6 +153,7 @@ class NadeemShell extends ConsumerStatefulWidget {
 
 class _NadeemShellState extends ConsumerState<NadeemShell> {
   int _index = 0;
+  int _feedRevision = 0;
   bool _showWelcome = false;
 
   Future<void> _openCreatePost() async {
@@ -157,7 +164,10 @@ class _NadeemShellState extends ConsumerState<NadeemShell> {
     );
 
     if (created == true && mounted) {
-      setState(() => _index = 0);
+      setState(() {
+        _index = 0;
+        _feedRevision++;
+      });
     }
   }
 
@@ -192,6 +202,7 @@ class _NadeemShellState extends ConsumerState<NadeemShell> {
 
     final pages = [
       HomeScreen(
+        key: ValueKey(_feedRevision),
         onOpenNotifications: _openNotifications,
         onOpenSearch: () => setState(() => _index = 1),
       ),

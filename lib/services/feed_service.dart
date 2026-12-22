@@ -35,8 +35,14 @@ class FeedService {
     String mediaType = 'none',
   }) async {
     final client = _client;
-    final uid = client?.auth.currentUser?.id;
-    if (client == null || uid == null) return;
+    if (client == null) {
+      throw StateError('Supabase غير مهيأ بعد. أضف مفاتيح البناء السحابي.');
+    }
+
+    final uid = client.auth.currentUser?.id;
+    if (uid == null) {
+      throw StateError('يجب تسجيل الدخول لنشر منشور.');
+    }
 
     await client.from('posts').insert({
       'author_id': uid,

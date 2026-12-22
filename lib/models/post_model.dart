@@ -30,7 +30,10 @@ class PostModel {
   });
 
   factory PostModel.fromMap(Map<String, dynamic> map) {
-    final profile = map['profiles'] as Map<String, dynamic>?;
+    final rawProfile = map['profiles'];
+    final profile = rawProfile is Map
+        ? Map<String, dynamic>.from(rawProfile)
+        : null;
     return PostModel(
       id: map['id']?.toString() ?? '',
       authorId: map['author_id']?.toString() ?? '',
