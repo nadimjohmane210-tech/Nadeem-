@@ -16,7 +16,6 @@ class _CreatePostSheetState extends ConsumerState<CreatePostSheet> {
   final _ctrl = TextEditingController();
   final _feed = FeedService();
   bool _publishing = false;
-  String? _error;
 
   @override
   void dispose() {
@@ -28,20 +27,11 @@ class _CreatePostSheetState extends ConsumerState<CreatePostSheet> {
     final text = _ctrl.text.trim();
     if (text.isEmpty) return;
 
-    setState(() {
-      _publishing = true;
-      _error = null;
-    });
+    setState(() => _publishing = true);
     try {
       await _feed.createPost(content: text);
-      try {
-        await SoundService.playNotification();
-      } catch (_) {
-        // Publishing succeeds even if optional haptic or sound feedback fails.
-      }
+      await SoundService.playNotification();
       if (mounted) Navigator.of(context).pop(true);
-    } catch (error) {
-      if (mounted) setState(() => _error = error.toString());
     } finally {
       if (mounted) setState(() => _publishing = false);
     }
@@ -83,13 +73,6 @@ class _CreatePostSheetState extends ConsumerState<CreatePostSheet> {
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
             ),
           ),
-          if (_error != null) ...[
-            const SizedBox(height: 8),
-            Text(
-              _error!,
-              style: const TextStyle(color: Colors.red, fontSize: 12),
-            ),
-          ],
           const SizedBox(height: 14),
           Row(
             children: [
