@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -33,12 +34,27 @@ final GlobalKey<_NadeemBootstrapState> _bootstrapKey =
 void main() {
   runZonedGuarded(() {
     WidgetsFlutterBinding.ensureInitialized();
+    PlatformDispatcher.instance.onError = (error, stackTrace) {
+      debugPrint('NADEEM platform error: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      _bootstrapKey.currentState?.showError(error.toString());
+      return true;
+    };
+    ErrorWidget.builder = (details) {
+      return StartupFailureApp(error: details.exceptionAsString());
+    };
     FlutterError.onError = (details) {
       FlutterError.presentError(details);
       _bootstrapKey.currentState?.showError(details.exceptionAsString());
     };
 
-    runApp(NadeemBootstrap(key: _bootstrapKey));
+    try {
+      runApp(NadeemBootstrap(key: _bootstrapKey));
+    } catch (error, stackTrace) {
+      debugPrint('NADEEM runApp error: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      runApp(StartupFailureApp(error: error.toString()));
+    }
   }, (error, stackTrace) {
     debugPrint('NADEEM uncaught error: $error');
     debugPrintStack(stackTrace: stackTrace);
@@ -80,7 +96,7 @@ class _NadeemBootstrapState extends State<NadeemBootstrap> {
       await Supabase.initialize(
         url: kSupabaseUrl,
         publishableKey: kSupabaseAnonKey,
-      );
+      ).timeout(const Duration(seconds: 8));
       if (mounted) {
         setState(() => _initialized = true);
       }

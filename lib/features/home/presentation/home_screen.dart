@@ -32,13 +32,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Future<void> _loadPosts() async {
-    setState(() => _loading = true);
-    final items = await _feedService.fetchPosts();
-    if (mounted) {
-      setState(() {
-        _posts = items;
-        _loading = false;
-      });
+    try {
+      if (mounted) setState(() => _loading = true);
+      final items = await _feedService.fetchPosts();
+      if (mounted) {
+        setState(() {
+          _posts = items;
+          _loading = false;
+        });
+      }
+    } catch (error, stackTrace) {
+      debugPrint('NADEEM feed load error: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      if (mounted) setState(() => _loading = false);
     }
   }
 

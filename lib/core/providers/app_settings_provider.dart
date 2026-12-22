@@ -58,20 +58,25 @@ class AppSettingsNotifier extends StateNotifier<AppSettingsState> {
   static const _kMotion = 'nadeem_reduced_motion';
 
   Future<void> _load() async {
-    final prefs = await SharedPreferences.getInstance();
-    final themeStr = prefs.getString(_kTheme) ?? 'system';
-    final langStr = prefs.getString(_kLang) ?? 'ar';
-    final scale = prefs.getDouble(_kScale) ?? 1.0;
-    final contrast = prefs.getBool(_kContrast) ?? false;
-    final motion = prefs.getBool(_kMotion) ?? false;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final themeStr = prefs.getString(_kTheme) ?? 'system';
+      final langStr = prefs.getString(_kLang) ?? 'ar';
+      final scale = prefs.getDouble(_kScale) ?? 1.0;
+      final contrast = prefs.getBool(_kContrast) ?? false;
+      final motion = prefs.getBool(_kMotion) ?? false;
 
-    state = state.copyWith(
-      themeMode: _parseTheme(themeStr),
-      locale: Locale(langStr),
-      textScale: scale.clamp(0.85, 1.35).toDouble(),
-      highContrast: contrast,
-      reducedMotion: motion,
-    );
+      state = state.copyWith(
+        themeMode: _parseTheme(themeStr),
+        locale: Locale(langStr),
+        textScale: scale.clamp(0.85, 1.35).toDouble(),
+        highContrast: contrast,
+        reducedMotion: motion,
+      );
+    } catch (error, stackTrace) {
+      debugPrint('NADEEM settings load error: $error');
+      debugPrintStack(stackTrace: stackTrace);
+    }
   }
 
   ThemeMode _parseTheme(String v) => switch (v) {
