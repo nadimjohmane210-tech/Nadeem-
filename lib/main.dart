@@ -1,3 +1,4 @@
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -26,42 +27,106 @@ const String kSupabaseAnonKey = String.fromEnvironment(
   defaultValue: 'YOUR_SUPABASE_ANON_KEY',
 );
 
-Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+final GlobalKey<_NadeemBootstrapState> _bootstrapKey =
+    GlobalKey<_NadeemBootstrapState>();
 
-  try {
-    if (kSupabaseUrl.contains('YOUR_PROJECT') ||
+void main() {
+  runZonedGuarded(() {
+    WidgetsFlutterBinding.ensureInitialized();
+    FlutterError.onError = (details) {
+      FlutterError.presentError(details);
+      _bootstrapKey.currentState?.showError(details.exceptionAsString());
+    };
+
+    runApp(NadeemBootstrap(key: _bootstrapKey));
+  }, (error, stackTrace) {
+    debugPrint('NADEEM uncaught error: $error');
+    debugPrintStack(stackTrace: stackTrace);
+    _bootstrapKey.currentState?.showError(error.toString());
+  });
+}
+
+class NadeemBootstrap extends StatefulWidget {
+  const NadeemBootstrap({super.key});
+
+  @override
+  State<NadeemBootstrap> createState() => _NadeemBootstrapState();
+}
+
+class _NadeemBootstrapState extends State<NadeemBootstrap> {
+  String? _error;
+  bool _initialized = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _initializeSupabase();
+  }
+
+  Future<void> _initializeSupabase() async {
+    final uri = Uri.tryParse(kSupabaseUrl.trim());
+    if (uri == null ||
+        (uri.scheme != 'https' && uri.scheme != 'http') ||
+        uri.host.isEmpty ||
+        kSupabaseAnonKey.trim().isEmpty ||
+        kSupabaseUrl.contains('YOUR_PROJECT') ||
         kSupabaseAnonKey.contains('YOUR_SUPABASE')) {
-      throw Exception(
-        'Supabase credentials are missing. Check GitHub Actions secrets.',
-      );
+      _error = 'Supabase credentials are missing or invalid. Configure '
+          'SUPABASE_URL and SUPABASE_ANON_KEY to continue.';
+      return;
     }
 
-    await Supabase.initialize(
-      url: kSupabaseUrl,
-      publishableKey: kSupabaseAnonKey,
-    );
+    try {
+      await Supabase.initialize(
+        url: kSupabaseUrl,
+        publishableKey: kSupabaseAnonKey,
+      );
+      if (mounted) {
+        setState(() => _initialized = true);
+      }
+    } catch (error, stackTrace) {
+      debugPrint('NADEEM startup error: $error');
+      debugPrintStack(stackTrace: stackTrace);
+      if (mounted) {
+        setState(() {
+          _error = 'Unable to connect to Supabase. Check your connection '
+              'and app configuration.\n\n$error';
+        });
+      }
+    }
+  }
 
-    runApp(const ProviderScope(child: NadeemApp()));
-  } catch (error, stackTrace) {
-    debugPrint('NADEEM startup error: $error');
-    debugPrintStack(stackTrace: stackTrace);
+  void showError(String message) {
+    if (!mounted) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        setState(() => _error = message);
+      }
+    });
+  }
 
-    runApp(StartupFailureApp(error: error.toString()));
+  @override
+  Widget build(BuildContext context) {
+    final error = _error;
+    if (error != null) {
+      return StartupFailureApp(error: error);
+    }
+    if (!_initialized) {
+      return const NadeemSplashScreen();
+    }
+    return const ProviderScope(child: NadeemApp());
   }
 }
 
 class StartupFailureApp extends StatelessWidget {
   final String error;
 
-  const StartupFailureApp({
-    super.key,
-    required this.error,
-  });
+  const StartupFailureApp({super.key, required this.error});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      title: 'NADEEM',
       debugShowCheckedModeBanner: false,
       home: Scaffold(
         backgroundColor: const Color(0xFFF3FAFA),
@@ -71,24 +136,15 @@ class StartupFailureApp extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(
-                  Icons.cloud_off,
-                  size: 64,
-                  color: Color(0xFF008B94),
-                ),
-                const SizedBox(height: 20),
-                const Text(
-                  'NADEEM',
-                  style: TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF008B94),
-                  ),
-                ),
-                const SizedBox(height: 16),
+                const NadeemLogo(size: 96),
+                const SizedBox(height: 24),
                 const Text(
                   'تعذر تشغيل التطبيق',
-                  style: TextStyle(fontSize: 20),
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF006D75),
+                  ),
                 ),
                 const SizedBox(height: 12),
                 SelectableText(
@@ -103,6 +159,155 @@ class StartupFailureApp extends StatelessWidget {
       ),
     );
   }
+}
+
+class NadeemSplashScreen extends StatelessWidget {
+  const NadeemSplashScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const MaterialApp(
+      title: 'NADEEM',
+      debugShowCheckedModeBanner: false,
+      home: Scaffold(
+        body: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFF00AEB5), Color(0xFF005D66)],
+            ),
+          ),
+          child: Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                NadeemLogo(size: 164),
+                SizedBox(height: 28),
+                Text(
+                  'NADEEM',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 28,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 4,
+                  ),
+                ),
+                SizedBox(height: 32),
+                SizedBox(
+                  width: 30,
+                  height: 30,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 3,
+                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class NadeemLogo extends StatelessWidget {
+  final double size;
+
+  const NadeemLogo({super.key, required this.size});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox.square(
+      dimension: size,
+      child: CustomPaint(painter: _NadeemLogoPainter()),
+    );
+  }
+}
+
+class _NadeemLogoPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final radius = size.width * 0.2;
+    final background = Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color(0xFF00C8CA), Color(0xFF006D75)],
+      ).createShader(rect);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(rect, Radius.circular(radius)),
+      background,
+    );
+
+    final scale = size.width;
+    final people = [
+      (Offset(0.29 * scale, 0.31 * scale), const Color(0xFF00C9F0)),
+      (Offset(0.50 * scale, 0.24 * scale), const Color(0xFFD52BFF)),
+      (Offset(0.71 * scale, 0.31 * scale), const Color(0xFFFFA51D)),
+    ];
+    for (final (center, color) in people) {
+      canvas.drawCircle(
+        center,
+        scale * 0.075,
+        Paint()..color = color,
+      );
+    }
+
+    final mark = Paint()
+      ..color = Colors.white
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = scale * 0.13
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    final path = Path()
+      ..moveTo(scale * 0.25, scale * 0.76)
+      ..lineTo(scale * 0.37, scale * 0.46)
+      ..lineTo(scale * 0.65, scale * 0.72)
+      ..lineTo(scale * 0.76, scale * 0.45);
+    canvas.drawPath(path, mark);
+
+    final accents = [
+      (const Color(0xFF00C9F0), Path()
+        ..moveTo(scale * 0.16, scale * 0.48)
+        ..quadraticBezierTo(
+          scale * 0.19,
+          scale * 0.39,
+          scale * 0.32,
+          scale * 0.42,
+        )),
+      (const Color(0xFFD52BFF), Path()
+        ..moveTo(scale * 0.39, scale * 0.41)
+        ..quadraticBezierTo(
+          scale * 0.50,
+          scale * 0.34,
+          scale * 0.61,
+          scale * 0.41,
+        )),
+      (const Color(0xFFFFA51D), Path()
+        ..moveTo(scale * 0.68, scale * 0.42)
+        ..quadraticBezierTo(
+          scale * 0.82,
+          scale * 0.38,
+          scale * 0.85,
+          scale * 0.49,
+        )),
+    ];
+    for (final (color, accent) in accents) {
+      canvas.drawPath(
+        accent,
+        Paint()
+          ..color = color
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = scale * 0.055
+          ..strokeCap = StrokeCap.round,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _NadeemLogoPainter oldDelegate) => false;
 }
 
 class NadeemApp extends ConsumerWidget {
