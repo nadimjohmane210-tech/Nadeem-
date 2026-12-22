@@ -1,3 +1,4 @@
+
 plugins {
     id "com.android.application"
     id "org.jetbrains.kotlin.android"
@@ -7,7 +8,9 @@ plugins {
 android {
     namespace "com.example.nadeem"
     compileSdk flutter.compileSdkVersion
-    ndkVersion flutter.ndkVersion
+
+    // Android NDK version required by project plugins
+    ndkVersion "27.0.12077973"
 
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
@@ -24,6 +27,13 @@ android {
         targetSdk flutter.targetSdkVersion
         versionCode flutter.versionCode
         versionName flutter.versionName
+    }
+
+    buildTypes {
+        release {
+            // Temporary signing for installation and testing
+            signingConfig signingConfigs.debug
+        }
     }
 }
 
