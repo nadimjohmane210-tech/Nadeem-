@@ -68,7 +68,7 @@ class AppSettingsNotifier extends StateNotifier<AppSettingsState> {
     state = state.copyWith(
       themeMode: _parseTheme(themeStr),
       locale: Locale(langStr),
-      textScale: scale.clamp(0.85, 1.35),
+      textScale: scale.clamp(0.85, 1.35).toDouble(),
       highContrast: contrast,
       reducedMotion: motion,
     );
@@ -93,7 +93,7 @@ class AppSettingsNotifier extends StateNotifier<AppSettingsState> {
   }
 
   Future<void> setTextScale(double scale) async {
-    final clamped = scale.clamp(0.85, 1.35);
+    final clamped = scale.clamp(0.85, 1.35).toDouble();
     state = state.copyWith(textScale: clamped);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setDouble(_kScale, clamped);
