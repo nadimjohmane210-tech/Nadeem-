@@ -1,6 +1,8 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
 import 'core/providers/app_settings_provider.dart';
 import 'core/theme/app_theme.dart';
 import 'features/auth/presentation/welcome_screen.dart';
@@ -27,12 +29,80 @@ const String kSupabaseAnonKey = String.fromEnvironment(
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  await Supabase.initialize(
-    url: kSupabaseUrl,
-    publishableKey: kSupabaseAnonKey,
-  );
+  try {
+    if (kSupabaseUrl.contains('YOUR_PROJECT') ||
+        kSupabaseAnonKey.contains('YOUR_SUPABASE')) {
+      throw Exception(
+        'Supabase credentials are missing. Check GitHub Actions secrets.',
+      );
+    }
 
-  runApp(const ProviderScope(child: NadeemApp()));
+    await Supabase.initialize(
+      url: kSupabaseUrl,
+      publishableKey: kSupabaseAnonKey,
+    );
+
+    runApp(const ProviderScope(child: NadeemApp()));
+  } catch (error, stackTrace) {
+    debugPrint('NADEEM startup error: $error');
+    debugPrintStack(stackTrace: stackTrace);
+
+    runApp(StartupFailureApp(error: error.toString()));
+  }
+}
+
+class StartupFailureApp extends StatelessWidget {
+  final String error;
+
+  const StartupFailureApp({
+    super.key,
+    required this.error,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: Scaffold(
+        backgroundColor: const Color(0xFFF3FAFA),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(
+                  Icons.cloud_off,
+                  size: 64,
+                  color: Color(0xFF008B94),
+                ),
+                const SizedBox(height: 20),
+                const Text(
+                  'NADEEM',
+                  style: TextStyle(
+                    fontSize: 28,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF008B94),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  'تعذر تشغيل التطبيق',
+                  style: TextStyle(fontSize: 20),
+                ),
+                const SizedBox(height: 12),
+                SelectableText(
+                  error,
+                  textAlign: TextAlign.center,
+                  textDirection: TextDirection.ltr,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class NadeemApp extends ConsumerWidget {
@@ -46,12 +116,16 @@ class NadeemApp extends ConsumerWidget {
       title: 'NADEEM',
       debugShowCheckedModeBanner: false,
       locale: settings.locale,
-      supportedLocales: const [Locale('ar'), Locale('en')],
+      supportedLocales: const [
+        Locale('ar'),
+        Locale('en'),
+      ],
       theme: AppTheme.lightTheme(),
       darkTheme: AppTheme.darkTheme(),
       themeMode: settings.themeMode,
       builder: (context, child) {
         final media = MediaQuery.of(context);
+
         return MediaQuery(
           data: media.copyWith(
             textScaler: TextScaler.linear(settings.textScale),
@@ -81,6 +155,7 @@ class _NadeemShellState extends ConsumerState<NadeemShell> {
       isScrollControlled: true,
       builder: (_) => const CreatePostSheet(),
     );
+
     if (created == true && mounted) {
       setState(() => _index = 0);
     }
@@ -88,13 +163,17 @@ class _NadeemShellState extends ConsumerState<NadeemShell> {
 
   void _openNotifications() {
     Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const NotificationsScreen()),
+      MaterialPageRoute(
+        builder: (_) => const NotificationsScreen(),
+      ),
     );
   }
 
   void _openSettings() {
     Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const SettingsHubScreen()),
+      MaterialPageRoute(
+        builder: (_) => const SettingsHubScreen(),
+      ),
     );
   }
 
@@ -102,11 +181,14 @@ class _NadeemShellState extends ConsumerState<NadeemShell> {
   Widget build(BuildContext context) {
     if (_showWelcome) {
       return WelcomeScreen(
-        onSkipToPreview: () => setState(() => _showWelcome = false),
+        onSkipToPreview: () {
+          setState(() => _showWelcome = false);
+        },
       );
     }
 
-    final isAr = ref.watch(appSettingsProvider).locale.languageCode == 'ar';
+    final isAr =
+        ref.watch(appSettingsProvider).locale.languageCode == 'ar';
 
     final pages = [
       HomeScreen(
@@ -116,11 +198,16 @@ class _NadeemShellState extends ConsumerState<NadeemShell> {
       const DiscoverScreen(),
       const CommunitiesScreen(),
       const ChatScreen(),
-      ProfileScreen(onOpenSettings: _openSettings),
+      ProfileScreen(
+        onOpenSettings: _openSettings,
+      ),
     ];
 
     return Scaffold(
-      body: IndexedStack(index: _index, children: pages),
+      body: IndexedStack(
+        index: _index,
+        children: pages,
+      ),
       bottomNavigationBar: NadeemBottomNav(
         currentIndex: _index,
         onTap: (i) => setState(() => _index = i),
