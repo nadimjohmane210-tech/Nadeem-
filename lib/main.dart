@@ -29,80 +29,20 @@ const String kSupabaseAnonKey = String.fromEnvironment(
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  try {
-    if (kSupabaseUrl.contains('YOUR_PROJECT') ||
-        kSupabaseAnonKey.contains('YOUR_SUPABASE')) {
-      throw Exception(
-        'Supabase credentials are missing. Check GitHub Actions secrets.',
-      );
-    }
+  final hasSupabaseConfig =
+      kSupabaseUrl.isNotEmpty &&
+      kSupabaseAnonKey.isNotEmpty &&
+      !kSupabaseUrl.contains('YOUR_PROJECT') &&
+      !kSupabaseAnonKey.contains('YOUR_SUPABASE');
 
+  if (hasSupabaseConfig) {
     await Supabase.initialize(
       url: kSupabaseUrl,
       publishableKey: kSupabaseAnonKey,
     );
-
-    runApp(const ProviderScope(child: NadeemApp()));
-  } catch (error, stackTrace) {
-    debugPrint('NADEEM startup error: $error');
-    debugPrintStack(stackTrace: stackTrace);
-
-    runApp(StartupFailureApp(error: error.toString()));
   }
-}
 
-class StartupFailureApp extends StatelessWidget {
-  final String error;
-
-  const StartupFailureApp({
-    super.key,
-    required this.error,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      home: Scaffold(
-        backgroundColor: const Color(0xFFF3FAFA),
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(
-                  Icons.cloud_off,
-                  size: 64,
-                  color: Color(0xFF008B94),
-                ),
-                const SizedBox(height: 20),
-                const Text(
-                  'NADEEM',
-                  style: TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF008B94),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                const Text(
-                  'تعذر تشغيل التطبيق',
-                  style: TextStyle(fontSize: 20),
-                ),
-                const SizedBox(height: 12),
-                SelectableText(
-                  error,
-                  textAlign: TextAlign.center,
-                  textDirection: TextDirection.ltr,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  runApp(const ProviderScope(child: NadeemApp()));
 }
 
 class NadeemApp extends ConsumerWidget {
