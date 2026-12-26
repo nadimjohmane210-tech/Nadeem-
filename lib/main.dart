@@ -1,3 +1,4 @@
+import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,25 +20,63 @@ import 'shared/widgets/nadeem_bottom_nav.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  try {
-    await Firebase.initializeApp();
+  FlutterError.onError = (details) {
+    FlutterError.presentError(details);
+    debugPrint('NADEEM FLUTTER ERROR: ${details.exception}');
+    debugPrintStack(stackTrace: details.stack);
+  };
 
-    runApp(const ProviderScope(child: NadeemApp()));
-  } catch (error, stackTrace) {
-    debugPrint('NADEEM Firebase startup error: $error');
+  ErrorWidget.builder = (details) {
+    return StartupFailureWidget(
+      error: details.exceptionAsString(),
+    );
+  };
+
+  PlatformDispatcher.instance.onError = (error, stackTrace) {
+    debugPrint('NADEEM PLATFORM ERROR: $error');
     debugPrintStack(stackTrace: stackTrace);
 
     runApp(StartupFailureApp(error: error.toString()));
+    return true;
+  };
+
+  try {
+    await Firebase.initializeApp();
+    runApp(const ProviderScope(child: NadeemApp()));
+  } catch (error, stackTrace) {
+    debugPrint('NADEEM STARTUP ERROR: $error');
+    debugPrintStack(stackTrace: stackTrace);
+    runApp(StartupFailureApp(error: error.toString()));
+  }
+}
+
+class StartupFailureWidget extends StatelessWidget {
+  final String error;
+
+  const StartupFailureWidget({super.key, required this.error});
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: const Color(0xFFF3FAFA),
+      child: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: SelectableText(
+            'حدث خطأ أثناء تشغيل NADEEM:\n\n$error',
+            textAlign: TextAlign.center,
+            textDirection: TextDirection.ltr,
+          ),
+        ),
+      ),
+    );
   }
 }
 
 class StartupFailureApp extends StatelessWidget {
   final String error;
 
-  const StartupFailureApp({
-    super.key,
-    required this.error,
-  });
+  const StartupFailureApp({super.key, required this.error});
 
   @override
   Widget build(BuildContext context) {
@@ -45,41 +84,7 @@ class StartupFailureApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       home: Scaffold(
         backgroundColor: const Color(0xFFF3FAFA),
-        body: Center(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(
-                  Icons.cloud_off,
-                  size: 64,
-                  color: Color(0xFF008B94),
-                ),
-                const SizedBox(height: 20),
-                const Text(
-                  'NADEEM',
-                  style: TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF008B94),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                const Text(
-                  'تعذر تشغيل التطبيق',
-                  style: TextStyle(fontSize: 20),
-                ),
-                const SizedBox(height: 12),
-                SelectableText(
-                  error,
-                  textAlign: TextAlign.center,
-                  textDirection: TextDirection.ltr,
-                ),
-              ],
-            ),
-          ),
-        ),
+        body: StartupFailureWidget(error: error),
       ),
     );
   }
@@ -105,7 +110,6 @@ class NadeemApp extends ConsumerWidget {
       themeMode: settings.themeMode,
       builder: (context, child) {
         final media = MediaQuery.of(context);
-
         return MediaQuery(
           data: media.copyWith(
             textScaler: TextScaler.linear(settings.textScale),
@@ -178,9 +182,7 @@ class _NadeemShellState extends ConsumerState<NadeemShell> {
       const DiscoverScreen(),
       const CommunitiesScreen(),
       const ChatScreen(),
-      ProfileScreen(
-        onOpenSettings: _openSettings,
-      ),
+      ProfileScreen(onOpenSettings: _openSettings),
     ];
 
     return Scaffold(
