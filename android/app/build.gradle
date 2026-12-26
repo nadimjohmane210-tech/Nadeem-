@@ -3,13 +3,13 @@ plugins {
     id "com.android.application"
     id "org.jetbrains.kotlin.android"
     id "dev.flutter.flutter-gradle-plugin"
+    id "com.google.gms.google-services"
 }
 
 android {
     namespace "com.example.nadeem"
     compileSdk flutter.compileSdkVersion
 
-    // Android NDK version required by project plugins
     ndkVersion "27.0.12077973"
 
     compileOptions {
@@ -31,7 +31,6 @@ android {
 
     buildTypes {
         release {
-            // Temporary signing for installation and testing
             signingConfig signingConfigs.debug
         }
     }
