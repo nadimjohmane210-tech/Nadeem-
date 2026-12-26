@@ -1,7 +1,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:firebase_core/firebase_core.dart';
 
 import 'core/providers/app_settings_provider.dart';
 import 'core/theme/app_theme.dart';
@@ -16,35 +16,15 @@ import 'features/search/presentation/discover_screen.dart';
 import 'features/settings/presentation/settings_hub_screen.dart';
 import 'shared/widgets/nadeem_bottom_nav.dart';
 
-const String kSupabaseUrl = String.fromEnvironment(
-  'SUPABASE_URL',
-  defaultValue: 'https://YOUR_PROJECT.supabase.co',
-);
-
-const String kSupabaseAnonKey = String.fromEnvironment(
-  'SUPABASE_ANON_KEY',
-  defaultValue: 'YOUR_SUPABASE_ANON_KEY',
-);
-
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   try {
-    if (kSupabaseUrl.contains('YOUR_PROJECT') ||
-        kSupabaseAnonKey.contains('YOUR_SUPABASE')) {
-      throw Exception(
-        'Supabase credentials are missing. Check GitHub Actions secrets.',
-      );
-    }
-
-    await Supabase.initialize(
-      url: kSupabaseUrl,
-      publishableKey: kSupabaseAnonKey,
-    );
+    await Firebase.initializeApp();
 
     runApp(const ProviderScope(child: NadeemApp()));
   } catch (error, stackTrace) {
-    debugPrint('NADEEM startup error: $error');
+    debugPrint('NADEEM Firebase startup error: $error');
     debugPrintStack(stackTrace: stackTrace);
 
     runApp(StartupFailureApp(error: error.toString()));
