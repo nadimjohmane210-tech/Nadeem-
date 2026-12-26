@@ -1,3 +1,4 @@
+
 class PostModel {
   final String id;
   final String authorId;
@@ -30,12 +31,24 @@ class PostModel {
   });
 
   factory PostModel.fromMap(Map<String, dynamic> map) {
-    final profile = map['profiles'] as Map<String, dynamic>?;
+    final timestamp = map['created_at'];
+
+    DateTime date;
+    if (timestamp is DateTime) {
+      date = timestamp;
+    } else if (timestamp != null &&
+        timestamp.runtimeType.toString().contains('Timestamp')) {
+      date = timestamp.toDate();
+    } else {
+      date = DateTime.tryParse(timestamp?.toString() ?? '') ??
+          DateTime.now();
+    }
+
     return PostModel(
       id: map['id']?.toString() ?? '',
       authorId: map['author_id']?.toString() ?? '',
-      authorName: profile?['full_name']?.toString() ?? 'مستخدم نديم',
-      authorHandle: '@${profile?['username']?.toString() ?? 'nadeem'}',
+      authorName: map['author_name']?.toString() ?? 'مستخدم نديم',
+      authorHandle: map['author_handle']?.toString() ?? '@nadeem',
       content: map['content']?.toString() ?? '',
       mediaUrl: map['media_url']?.toString(),
       mediaType: map['media_type']?.toString() ?? 'none',
@@ -44,8 +57,7 @@ class PostModel {
       repostsCount: (map['reposts_count'] as num?)?.toInt() ?? 0,
       isLiked: map['is_liked'] == true,
       isBookmarked: map['is_bookmarked'] == true,
-      createdAt: DateTime.tryParse(map['created_at']?.toString() ?? '') ??
-          DateTime.now(),
+      createdAt: date,
     );
   }
 
