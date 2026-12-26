@@ -1,5 +1,6 @@
+
 name: nadeem
-description: NADEEM social application built with Flutter and Supabase.
+description: NADEEM social application built with Flutter and Firebase.
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -9,12 +10,23 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+
   flutter_localizations:
     sdk: flutter
+
   intl: 0.20.2
   cupertino_icons: ^1.0.8
+
+  # State Management
   flutter_riverpod: ^2.6.1
+
+  # Firebase
+  firebase_core: ^4.15.2
+
+  # Existing dependencies (temporary compatibility)
   supabase_flutter: ^2.8.0
+
+  # UI and Settings
   google_fonts: ^6.2.1
   shared_preferences: ^2.5.3
 
