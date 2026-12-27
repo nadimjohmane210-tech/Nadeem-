@@ -35,7 +35,11 @@ jobs:
 
       - name: Remove legacy conflicting Dart files
         run: |
-          rm -rf lib/features lib/services lib/models lib/core lib/providers
+          mkdir -p /tmp/nadeem_keep
+          cp lib/main.dart /tmp/nadeem_keep/main.dart
+          rm -rf lib
+          mkdir -p lib
+          cp /tmp/nadeem_keep/main.dart lib/main.dart
           cat << 'EOF' > test/widget_test.dart
           import 'package:flutter_test/flutter_test.dart';
           import 'package:shared_preferences/shared_preferences.dart';
