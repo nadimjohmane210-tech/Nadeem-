@@ -11,12 +11,12 @@ void main() {
     };
 
     try {
-      // تهيئة Firebase الأساسية فقط (إذا كان google-services.json مضبوطاً)
       if (Firebase.apps.isEmpty) {
         await Firebase.initializeApp();
       }
 
-      // استبدل NadeemApp باسم الـ Widget الرئيسي في مشروعك
+      // تأكد من استيراد ملف التطبيق الرئيسي وتغيير NadeemApp إذا كان اسمه مختلفاً
+      // وإذا كان المشروع يعتمد على Riverpod فاستخدم: ProviderScope(child: NadeemApp())
       runApp(const NadeemApp());
     } catch (e, stack) {
       runApp(_CrashDiagnosticApp(error: e, stack: stack, stage: 'Startup'));
