@@ -23,6 +23,3 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-  assets:
-    - assets/sounds/message_alert.mp3
-    - assets/sounds/classic_ring.mp3
