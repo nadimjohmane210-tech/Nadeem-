@@ -96,8 +96,8 @@ class GlossSurface extends StatelessWidget {
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
                           colors: [
-                            Colors.white.withValues(alpha: isDark ? 0.14 : 0.34),
-                            Colors.white.withValues(alpha: 0.0),
+                            Colors.white.withOpacity(isDark ? 0.14 : 0.34),
+                            Colors.white.withOpacity(0.0),
                           ],
                         ),
                       ),
@@ -129,10 +129,10 @@ class NadeemLogoMark extends StatelessWidget {
           ? BoxDecoration(
               borderRadius: BorderRadius.circular(size * 0.25),
               gradient: nadeemGlossGradient(),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.88), width: 2.2),
+              border: Border.all(color: Colors.white.withOpacity(0.88), width: 2.2),
               boxShadow: [
                 BoxShadow(
-                  color: NadeemColors.glow.withValues(alpha: 0.55),
+                  color: NadeemColors.glow.withOpacity(0.55),
                   blurRadius: 20,
                   spreadRadius: 1,
                 ),
@@ -401,7 +401,7 @@ class EditedPhotoPreview extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                   decoration: BoxDecoration(
-                    color: NadeemColors.deep.withValues(alpha: 0.78),
+                    color: NadeemColors.deep.withOpacity(0.78),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
@@ -605,13 +605,13 @@ class _NadeemAppState extends State<NadeemApp> {
         useMaterial3: true,
         colorScheme: lightScheme,
         scaffoldBackgroundColor: NadeemColors.lightBg,
-        dividerTheme: DividerThemeData(color: NadeemColors.primary.withValues(alpha: 0.14), thickness: 1, space: 1),
+        dividerTheme: DividerThemeData(color: NadeemColors.primary.withOpacity(0.14), thickness: 1, space: 1),
       ),
       darkTheme: ThemeData(
         useMaterial3: true,
         colorScheme: darkScheme,
         scaffoldBackgroundColor: NadeemColors.darkBg,
-        dividerTheme: DividerThemeData(color: NadeemColors.glow.withValues(alpha: 0.16), thickness: 1, space: 1),
+        dividerTheme: DividerThemeData(color: NadeemColors.glow.withOpacity(0.16), thickness: 1, space: 1),
       ),
       home: home,
     );
@@ -1004,13 +1004,13 @@ class _HomeFeedTab extends StatelessWidget {
               child: EditedPhotoPreview(imageUrl: p.mediaUrl, spec: p.photoEdit),
             )
           else if (p.mediaType == 'video')
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 14),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.all(Radius.circular(14)),
                 child: AspectRatio(
                   aspectRatio: 9 / 16,
-                  child: const GlossSurface(
+                  child: GlossSurface(
                     child: Center(child: Icon(Icons.play_circle_fill, color: Colors.white, size: 68)),
                   ),
                 ),
@@ -1247,7 +1247,7 @@ class _ChatRoomScreenState extends State<_ChatRoomScreen> {
                 Text(ar ? 'خصوصية المحادثة' : 'Chat Privacy', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
                 const Divider(),
                 SwitchListTile(
-                  activeThumbColor: NadeemColors.primary,
+                  activeColor: NadeemColors.primary,
                   value: _hideLastSeen,
                   title: Text(ar ? 'إخفاء آخر ظهور' : 'Hide last seen'),
                   onChanged: (v) async {
@@ -1257,7 +1257,7 @@ class _ChatRoomScreenState extends State<_ChatRoomScreen> {
                   },
                 ),
                 SwitchListTile(
-                  activeThumbColor: NadeemColors.primary,
+                  activeColor: NadeemColors.primary,
                   value: _hideReadReceipts,
                   title: Text(ar ? 'إخفاء إيصالات القراءة' : 'Hide read receipts'),
                   onChanged: (v) async {
@@ -1267,7 +1267,7 @@ class _ChatRoomScreenState extends State<_ChatRoomScreen> {
                   },
                 ),
                 SwitchListTile(
-                  activeThumbColor: NadeemColors.primary,
+                  activeColor: NadeemColors.primary,
                   value: _disappearing,
                   title: Text(ar ? 'الرسائل ذاتية الاختفاء (24 ساعة)' : 'Disappearing messages'),
                   onChanged: (v) async {
@@ -1304,7 +1304,7 @@ class _ChatRoomScreenState extends State<_ChatRoomScreen> {
                   subtitle: Text(ar ? 'مفعل • رمز التحقق: ND-9482' : 'Active • ND-9482'),
                 ),
                 SwitchListTile(
-                  activeThumbColor: Colors.red,
+                  activeColor: Colors.red,
                   value: _blocked,
                   title: Text(ar ? 'حظر المستخدم' : 'Block user'),
                   onChanged: (v) async {
@@ -1320,6 +1320,7 @@ class _ChatRoomScreenState extends State<_ChatRoomScreen> {
                     await widget.prefs.setBool('nadeem_reported_${widget.peerName}', true);
                     if (!ctx.mounted) return;
                     Navigator.pop(ctx);
+                    if (!mounted) return;
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(content: Text(ar ? 'تم إرسال البلاغ' : 'Report submitted')),
                     );
@@ -1674,7 +1675,7 @@ class _ProfileTabState extends State<_ProfileTab> {
             padding: const EdgeInsets.all(6),
             itemCount: 3,
             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 3, crossAxisSpacing: 6, mainAxisSpacing: 6),
-            itemBuilder: (_, __) => GlossSurface(borderRadius: BorderRadius.circular(8), child: const Center(child: Icon(Icons.photo, color: Colors.white))),
+            itemBuilder: (_, __) => const GlossSurface(borderRadius: BorderRadius.all(Radius.circular(8)), child: Center(child: Icon(Icons.photo, color: Colors.white))),
           ),
       ],
     );
@@ -1709,7 +1710,7 @@ class _GroupsAndSettingsTab extends StatelessWidget {
       decoration: BoxDecoration(
         color: isDark ? NadeemColors.darkSurface : Colors.white,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: NadeemColors.primary.withValues(alpha: 0.28)),
+        border: Border.all(color: NadeemColors.primary.withOpacity(0.28)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1832,7 +1833,7 @@ class _SwitchPrefState extends State<_SwitchPref> {
   @override
   Widget build(BuildContext context) {
     return SwitchListTile(
-      activeThumbColor: NadeemColors.primary,
+      activeColor: NadeemColors.primary,
       value: _val,
       title: Text(widget.label),
       onChanged: (v) async {
@@ -1897,23 +1898,17 @@ class _NotificationsAndRingtonesScreenState extends State<_NotificationsAndRingt
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
             child: Text(ar ? 'نغمة التطبيق' : 'App Ringtone', style: const TextStyle(fontWeight: FontWeight.bold)),
           ),
-          RadioGroup<String>(
-            groupValue: _tone,
-            onChanged: (v) {
-              if (v != null) _selectTone(v);
-            },
-            child: Column(
-              children: [
-                for (final t in tones)
-                  RadioListTile<String>(
-                    value: t.$1,
-                    activeColor: NadeemColors.primary,
-                    title: Text(t.$2),
-                    secondary: IconButton(icon: const Icon(Icons.volume_up), onPressed: () => _selectTone(t.$1)),
-                  ),
-              ],
+          for (final t in tones)
+            RadioListTile<String>(
+              value: t.$1,
+              groupValue: _tone,
+              activeColor: NadeemColors.primary,
+              title: Text(t.$2),
+              secondary: IconButton(icon: const Icon(Icons.volume_up), onPressed: () => _selectTone(t.$1)),
+              onChanged: (v) {
+                if (v != null) _selectTone(v);
+              },
             ),
-          ),
         ],
       ),
     );
