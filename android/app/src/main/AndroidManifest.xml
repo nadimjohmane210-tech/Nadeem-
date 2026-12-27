@@ -1,6 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- أذونات المعرض والوسائط حسب إصدار أندرويد -->
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
     <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
     <uses-permission
@@ -28,7 +27,6 @@
             </intent-filter>
         </activity>
 
-        <!-- مطلوب لحزمة image_cropper على أندرويد -->
         <activity
             android:name="com.yalantis.ucrop.UCropActivity"
             android:screenOrientation="portrait"
