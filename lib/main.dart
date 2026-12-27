@@ -59,10 +59,10 @@ class NadeemLogoMark extends StatelessWidget {
                 end: Alignment.bottomRight,
                 colors: [NadeemColors.glow, NadeemColors.primary, NadeemColors.deep],
               ),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.65), width: 2),
+              border: Border.all(color: Colors.white.withOpacity(0.65), width: 2),
               boxShadow: [
                 BoxShadow(
-                  color: NadeemColors.glow.withValues(alpha: 0.45),
+                  color: NadeemColors.glow.withOpacity(0.45),
                   blurRadius: 18,
                   spreadRadius: 1,
                 ),
@@ -80,7 +80,6 @@ class _NadeemMarkPainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
 
-    // Three stylized friends above N
     final pLeft = Paint()..color = const Color(0xFF38D6FF);
     final pMid = Paint()..color = const Color(0xFFC05CFF);
     final pRight = Paint()..color = const Color(0xFFFFB020);
@@ -112,7 +111,6 @@ class _NadeemMarkPainter extends CustomPainter {
       pRight,
     );
 
-    // Bold N
     final nPath = Path()
       ..moveTo(w * 0.24, h * 0.78)
       ..lineTo(w * 0.24, h * 0.46)
@@ -129,7 +127,6 @@ class _NadeemMarkPainter extends CustomPainter {
 
     canvas.drawPath(nPath, Paint()..color = Colors.white);
 
-    // Accent spark
     final starPaint = Paint()..color = const Color(0xFFFFE066);
     final sx = w * 0.83;
     final sy = h * 0.20;
@@ -264,12 +261,12 @@ class _NadeemAppState extends State<NadeemApp> {
         useMaterial3: true,
         colorScheme: lightScheme,
         scaffoldBackgroundColor: NadeemColors.lightBg,
-        cardTheme: CardThemeData(
+        cardTheme: CardTheme(
           color: Colors.white,
           elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
-            side: BorderSide(color: NadeemColors.primary.withValues(alpha: 0.12)),
+            side: BorderSide(color: NadeemColors.primary.withOpacity(0.12)),
           ),
         ),
       ),
@@ -277,12 +274,12 @@ class _NadeemAppState extends State<NadeemApp> {
         useMaterial3: true,
         colorScheme: darkScheme,
         scaffoldBackgroundColor: NadeemColors.darkBg,
-        cardTheme: CardThemeData(
+        cardTheme: CardTheme(
           color: NadeemColors.darkCard,
           elevation: 0,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
-            side: BorderSide(color: NadeemColors.glow.withValues(alpha: 0.18)),
+            side: BorderSide(color: NadeemColors.glow.withOpacity(0.18)),
           ),
         ),
       ),
@@ -723,7 +720,14 @@ class _NadeemMainShellState extends State<NadeemMainShell> {
             icon: const Icon(Icons.notifications_none_rounded),
             onPressed: () => Navigator.push(
               context,
-              MaterialPageRoute(builder: (_) => _SubSettingsScreen(title: ar ? 'الإشعارات' : 'Notifications', mode: 2, prefs: widget.prefs, isArabic: ar)),
+              MaterialPageRoute(
+                builder: (_) => _SubSettingsScreen(
+                  title: ar ? 'الإشعارات' : 'Notifications',
+                  mode: 2,
+                  prefs: widget.prefs,
+                  isArabic: ar,
+                ),
+              ),
             ),
           ),
         ],
@@ -961,7 +965,9 @@ class _ProfileAndSettingsTab extends StatelessWidget {
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (_) => _SubSettingsScreen(title: ar ? 'الخصوصية' : 'Privacy', mode: 0, prefs: prefs, isArabic: ar)),
+                  MaterialPageRoute(
+                    builder: (_) => _SubSettingsScreen(title: ar ? 'الخصوصية' : 'Privacy', mode: 0, prefs: prefs, isArabic: ar),
+                  ),
                 ),
               ),
               ListTile(
@@ -970,7 +976,9 @@ class _ProfileAndSettingsTab extends StatelessWidget {
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (_) => _SubSettingsScreen(title: ar ? 'الأمان' : 'Security', mode: 1, prefs: prefs, isArabic: ar)),
+                  MaterialPageRoute(
+                    builder: (_) => _SubSettingsScreen(title: ar ? 'الأمان' : 'Security', mode: 1, prefs: prefs, isArabic: ar),
+                  ),
                 ),
               ),
               ListTile(
