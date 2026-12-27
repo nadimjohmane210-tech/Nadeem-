@@ -448,7 +448,7 @@ class NadeemApp extends StatefulWidget {
     super.key,
     required this.initialArabic,
     required this.initialThemeIndex,
-    required this.initialLoggedIn,
+    this.initialLoggedIn = false,
     required this.prefs,
   });
 
