@@ -561,10 +561,11 @@ class _NadeemShellState extends State<NadeemShell> {
               borderRadius: BorderRadius.circular(12),
               child: TextButton(
                 onPressed: () async {
+                  final navigator = Navigator.of(ctx);
                   final title = ctrl.text.trim().isEmpty ? (ar ? 'قصة جديدة' : 'New Story') : ctrl.text.trim();
                   setState(() => _stories.insert(0, title));
                   await widget.prefs.setStringList('nadeem_stories_v1', _stories);
-                  if (ctx.mounted) Navigator.pop(ctx);
+                  if (ctx.mounted) navigator.pop();
                 },
                 child: Text(ar ? 'نشر القصة' : 'Post Story', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
               ),
@@ -716,11 +717,12 @@ class _NadeemShellState extends State<NadeemShell> {
 
   Future<void> _shareReel(ReelItem r) async {
     final ar = widget.isArabic;
+    final messenger = ScaffoldMessenger.of(context);
     await Clipboard.setData(ClipboardData(text: 'NADEEM Reel • ${r.author}: ${r.caption}'));
     setState(() => r.shares += 1);
     await widget.prefs.setInt('nadeem_reel_shares_${r.id}', r.shares);
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
+    if (!context.mounted) return;
+    messenger.showSnackBar(
       SnackBar(content: Text(ar ? 'تم نسخ رابط المشاركة' : 'Share link copied')),
     );
   }
@@ -755,11 +757,12 @@ class _NadeemShellState extends State<NadeemShell> {
           _savePosts();
         },
         onShare: (p) async {
+          final messenger = ScaffoldMessenger.of(context);
           setState(() => p.shares += 1);
           _savePosts();
           await Clipboard.setData(ClipboardData(text: 'NADEEM • ${p.author}: ${p.text}'));
-          if (!mounted) return;
-          ScaffoldMessenger.of(context).showSnackBar(
+          if (!context.mounted) return;
+          messenger.showSnackBar(
             SnackBar(content: Text(ar ? 'تم نسخ رابط المنشور' : 'Post link copied')),
           );
         },
@@ -1249,11 +1252,12 @@ class _ChatRoomScreenState extends State<_ChatRoomScreen> {
                   leading: const Icon(Icons.flag_outlined, color: Colors.orange),
                   title: Text(ar ? 'إبلاغ عن المحادثة' : 'Report conversation'),
                   onTap: () async {
+                    final navigator = Navigator.of(ctx);
+                    final messenger = ScaffoldMessenger.of(context);
                     await widget.prefs.setBool('nadeem_reported_${widget.peerName}', true);
                     if (!ctx.mounted) return;
-                    Navigator.pop(ctx);
-                    if (!mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(
+                    navigator.pop();
+                    messenger.showSnackBar(
                       SnackBar(content: Text(ar ? 'تم إرسال البلاغ' : 'Report submitted')),
                     );
                   },
@@ -1546,6 +1550,7 @@ class _ProfileTabState extends State<_ProfileTab> {
             TextButton(onPressed: () => Navigator.pop(ctx), child: Text(ar ? 'إلغاء' : 'Cancel')),
             FilledButton(
               onPressed: () async {
+                final navigator = Navigator.of(ctx);
                 setState(() {
                   _bio = bioCtrl.text.trim();
                   _avatarPreset = av;
@@ -1554,7 +1559,7 @@ class _ProfileTabState extends State<_ProfileTab> {
                 await widget.prefs.setString('nadeem_bio', _bio);
                 await widget.prefs.setString('nadeem_avatar_preset', _avatarPreset);
                 await widget.prefs.setString('nadeem_cover_preset', _coverPreset);
-                if (ctx.mounted) Navigator.pop(ctx);
+                if (ctx.mounted) navigator.pop();
               },
               child: Text(ar ? 'حفظ' : 'Save'),
             ),
@@ -1949,11 +1954,12 @@ class _AccountCenterScreenState extends State<_AccountCenterScreen> {
             borderRadius: BorderRadius.circular(12),
             child: TextButton(
               onPressed: () async {
+                final messenger = ScaffoldMessenger.of(context);
                 await widget.prefs.setString('nadeem_acc_name', _nameCtrl.text.trim());
                 await widget.prefs.setString('nadeem_acc_email', _emailCtrl.text.trim());
                 await widget.prefs.setString('nadeem_acc_phone', _phoneCtrl.text.trim());
-                if (!mounted) return;
-                ScaffoldMessenger.of(context).showSnackBar(
+                if (!context.mounted) return;
+                messenger.showSnackBar(
                   SnackBar(content: Text(ar ? 'تم حفظ التغييرات' : 'Changes saved')),
                 );
               },
