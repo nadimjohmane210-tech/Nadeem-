@@ -96,8 +96,8 @@ class GlossSurface extends StatelessWidget {
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
                           colors: [
-                            Colors.white.withOpacity(isDark ? 0.14 : 0.34),
-                            Colors.white.withOpacity(0.0),
+                            Colors.white.withValues(alpha: isDark ? 0.14 : 0.34),
+                            Colors.white.withValues(alpha: 0.0),
                           ],
                         ),
                       ),
@@ -129,10 +129,10 @@ class NadeemLogoMark extends StatelessWidget {
           ? BoxDecoration(
               borderRadius: BorderRadius.circular(size * 0.25),
               gradient: nadeemGlossGradient(),
-              border: Border.all(color: Colors.white.withOpacity(0.88), width: 2.2),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.88), width: 2.2),
               boxShadow: [
                 BoxShadow(
-                  color: NadeemColors.glow.withOpacity(0.55),
+                  color: NadeemColors.glow.withValues(alpha: 0.55),
                   blurRadius: 20,
                   spreadRadius: 1,
                 ),
@@ -238,10 +238,12 @@ class PhotoEditSpec {
         return 1.0;
       case '4:5':
         return 0.8;
+      case '9:16':
+        return 9 / 16;
       case '16:9':
         return 16 / 9;
       default:
-        return 1.25;
+        return 1.15;
     }
   }
 
@@ -371,7 +373,7 @@ class EditedPhotoPreview extends StatelessWidget {
     return AspectRatio(
       aspectRatio: spec.aspectRatio.clamp(0.56, 1.9),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -382,21 +384,25 @@ class EditedPhotoPreview extends StatelessWidget {
                       imageUrl,
                       fit: BoxFit.cover,
                       errorBuilder: (_, __, ___) => const GlossSurface(
-                        child: Center(child: Icon(Icons.image, color: Colors.white, size: 54)),
+                        child: Center(
+                          child: Icon(Icons.image, color: Colors.white70, size: 62),
+                        ),
                       ),
                     )
                   : const GlossSurface(
-                      child: Center(child: Icon(Icons.image, color: Colors.white, size: 54)),
+                      child: Center(
+                        child: Icon(Icons.image, color: Colors.white70, size: 62),
+                      ),
                     ),
             ),
             if (spec.overlayText.trim().isNotEmpty)
               Align(
                 alignment: Alignment((spec.textX * 2) - 1, (spec.textY * 2) - 1),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                   decoration: BoxDecoration(
-                    color: Colors.black.withOpacity(0.42),
-                    borderRadius: BorderRadius.circular(8),
+                    color: NadeemColors.deep.withValues(alpha: 0.78),
+                    borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
                     spec.overlayText,
@@ -405,201 +411,6 @@ class EditedPhotoPreview extends StatelessWidget {
                 ),
               ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class PhotoEditorSheet extends StatefulWidget {
-  final String imageUrl;
-  final PhotoEditSpec initialSpec;
-  final bool isArabic;
-  final ValueChanged<PhotoEditSpec> onApply;
-
-  const PhotoEditorSheet({
-    super.key,
-    required this.imageUrl,
-    required this.initialSpec,
-    required this.isArabic,
-    required this.onApply,
-  });
-
-  @override
-  State<PhotoEditorSheet> createState() => _PhotoEditorSheetState();
-}
-
-class _PhotoEditorSheetState extends State<PhotoEditorSheet> {
-  late PhotoEditSpec _spec;
-  int _toolTab = 0;
-  late TextEditingController _textCtrl;
-
-  @override
-  void initState() {
-    super.initState();
-    _spec = widget.initialSpec;
-    _textCtrl = TextEditingController(text: _spec.overlayText);
-  }
-
-  @override
-  void dispose() {
-    _textCtrl.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final ar = widget.isArabic;
-    return SafeArea(
-      child: Padding(
-        padding: EdgeInsets.only(
-          left: 14,
-          right: 14,
-          top: 12,
-          bottom: MediaQuery.of(context).viewInsets.bottom + 14,
-        ),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Text(ar ? 'تعديل الصورة قبل النشر' : 'Edit Photo', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
-                  const Spacer(),
-                  TextButton(
-                    onPressed: () {
-                      setState(() {
-                        _spec = const PhotoEditSpec();
-                        _textCtrl.clear();
-                      });
-                    },
-                    child: Text(ar ? 'إعادة ضبط' : 'Reset'),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              LayoutBuilder(
-                builder: (ctx, box) => GestureDetector(
-                  onPanUpdate: (d) {
-                    if (_spec.overlayText.trim().isEmpty) return;
-                    final nx = (_spec.textX + d.delta.dx / box.maxWidth).clamp(0.15, 0.85);
-                    final ny = (_spec.textY + d.delta.dy / 240).clamp(0.15, 0.88);
-                    setState(() => _spec = _spec.copyWith(textX: nx, textY: ny));
-                  },
-                  child: EditedPhotoPreview(imageUrl: widget.imageUrl, spec: _spec),
-                ),
-              ),
-              const SizedBox(height: 10),
-              SegmentedButton<int>(
-                segments: [
-                  ButtonSegment(value: 0, label: Text(ar ? 'قص' : 'Crop')),
-                  ButtonSegment(value: 1, label: Text(ar ? 'فلتر' : 'Filter')),
-                  ButtonSegment(value: 2, label: Text(ar ? 'تأثيرات' : 'FX')),
-                  ButtonSegment(value: 3, label: Text(ar ? 'نص' : 'Text')),
-                ],
-                selected: {_toolTab},
-                onSelectionChanged: (s) => setState(() => _toolTab = s.first),
-              ),
-              const SizedBox(height: 10),
-              if (_toolTab == 0)
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    for (final c in [('free', ar ? 'حر' : 'Free'), ('1:1', '1:1'), ('4:5', '4:5'), ('16:9', '16:9')])
-                      ChoiceChip(
-                        label: Text(c.$2),
-                        selected: _spec.cropPreset == c.$1,
-                        onSelected: (_) => setState(() => _spec = _spec.copyWith(cropPreset: c.$1)),
-                      ),
-                  ],
-                )
-              else if (_toolTab == 1)
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    for (final f in [
-                      ('none', ar ? 'بدون' : 'None'),
-                      ('nadeem', ar ? 'نديم' : 'Nadeem'),
-                      ('warm', ar ? 'دافئ' : 'Warm'),
-                      ('bw', ar ? 'أبيض وأسود' : 'B&W'),
-                      ('cinema', ar ? 'سينمائي' : 'Cinema'),
-                    ])
-                      ChoiceChip(
-                        label: Text(f.$2),
-                        selected: _spec.filterName == f.$1,
-                        onSelected: (_) => setState(() => _spec = _spec.copyWith(filterName: f.$1)),
-                      ),
-                  ],
-                )
-              else if (_toolTab == 2) ...[
-                Row(
-                  children: [
-                    Text(ar ? 'السطوع' : 'Brightness'),
-                    Expanded(
-                      child: Slider(
-                        min: -0.4,
-                        max: 0.4,
-                        value: _spec.brightness,
-                        onChanged: (v) => setState(() => _spec = _spec.copyWith(brightness: v)),
-                      ),
-                    ),
-                  ],
-                ),
-                Row(
-                  children: [
-                    Text(ar ? 'التباين' : 'Contrast'),
-                    Expanded(
-                      child: Slider(
-                        min: 0.6,
-                        max: 1.6,
-                        value: _spec.contrast,
-                        onChanged: (v) => setState(() => _spec = _spec.copyWith(contrast: v)),
-                      ),
-                    ),
-                  ],
-                ),
-              ] else ...[
-                TextField(
-                  controller: _textCtrl,
-                  decoration: InputDecoration(
-                    labelText: ar ? 'اكتب نصاً (اسحبه فوق الصورة)' : 'Add text (drag on photo)',
-                    border: const OutlineInputBorder(),
-                  ),
-                  onChanged: (v) => setState(() => _spec = _spec.copyWith(overlayText: v)),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    for (var i = 0; i < 4; i++)
-                      Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: GestureDetector(
-                          onTap: () => setState(() => _spec = _spec.copyWith(overlayColorIndex: i)),
-                          child: CircleAvatar(
-                            radius: 14,
-                            backgroundColor: [Colors.white, Colors.yellow, NadeemColors.sky, Colors.redAccent][i],
-                            child: _spec.overlayColorIndex == i ? const Icon(Icons.check, size: 16, color: Colors.black) : null,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ],
-              const SizedBox(height: 12),
-              GlossSurface(
-                height: 48,
-                borderRadius: BorderRadius.circular(12),
-                child: TextButton(
-                  onPressed: () {
-                    widget.onApply(_spec);
-                    Navigator.pop(context);
-                  },
-                  child: Text(ar ? 'اعتماد التعديلات' : 'Apply Edits', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-                ),
-              ),
-            ],
-          ),
         ),
       ),
     );
@@ -657,7 +468,7 @@ class PostItem {
         text: m['text'] as String,
         mediaType: (m['mediaType'] as String?) ?? 'none',
         mediaUrl: (m['mediaUrl'] as String?) ?? '',
-        aspectRatio: ((m['aspectRatio'] as num?) ?? 1.25).toDouble(),
+        aspectRatio: ((m['aspectRatio'] as num?) ?? 1.15).toDouble(),
         photoEdit: m['photoEdit'] is Map
             ? PhotoEditSpec.fromMap(Map<String, dynamic>.from(m['photoEdit'] as Map))
             : const PhotoEditSpec(),
@@ -674,6 +485,7 @@ class ReelItem {
   final String caption;
   final String duration;
   int likes;
+  int shares;
   bool liked;
   bool saved;
   final List<String> comments;
@@ -684,6 +496,7 @@ class ReelItem {
     required this.caption,
     required this.duration,
     required this.likes,
+    this.shares = 0,
     required this.liked,
     required this.saved,
     required this.comments,
@@ -792,13 +605,13 @@ class _NadeemAppState extends State<NadeemApp> {
         useMaterial3: true,
         colorScheme: lightScheme,
         scaffoldBackgroundColor: NadeemColors.lightBg,
-        dividerTheme: DividerThemeData(color: NadeemColors.primary.withOpacity(0.14), thickness: 1, space: 1),
+        dividerTheme: DividerThemeData(color: NadeemColors.primary.withValues(alpha: 0.14), thickness: 1, space: 1),
       ),
       darkTheme: ThemeData(
         useMaterial3: true,
         colorScheme: darkScheme,
         scaffoldBackgroundColor: NadeemColors.darkBg,
-        dividerTheme: DividerThemeData(color: NadeemColors.glow.withOpacity(0.16), thickness: 1, space: 1),
+        dividerTheme: DividerThemeData(color: NadeemColors.glow.withValues(alpha: 0.16), thickness: 1, space: 1),
       ),
       home: home,
     );
@@ -915,6 +728,7 @@ class _NadeemShellState extends State<NadeemShell> {
         caption: 'جولة سريعة في الطبيعة مع أصدقاء نديم',
         duration: '0:18',
         likes: 340,
+        shares: widget.prefs.getInt('nadeem_reel_shares_r1') ?? 12,
         liked: false,
         saved: widget.prefs.getBool('nadeem_reel_saved_r1') ?? false,
         comments: ['جميل جداً!', 'مكان رائع'],
@@ -922,9 +736,10 @@ class _NadeemShellState extends State<NadeemShell> {
       ReelItem(
         id: 'r2',
         author: 'أحمد محمد',
-        caption: 'مقطع عمودي بكامل الشاشة بدون قص',
+        caption: 'فيديو عمودي 9:16',
         duration: '0:24',
         likes: 192,
+        shares: widget.prefs.getInt('nadeem_reel_shares_r2') ?? 6,
         liked: false,
         saved: widget.prefs.getBool('nadeem_reel_saved_r2') ?? false,
         comments: ['استمر'],
@@ -933,7 +748,7 @@ class _NadeemShellState extends State<NadeemShell> {
   }
 
   List<PostItem> _loadPosts() {
-    final raw = widget.prefs.getString('nadeem_posts_v2');
+    final raw = widget.prefs.getString('nadeem_posts_exact_v1');
     if (raw != null && raw.isNotEmpty) {
       try {
         final list = jsonDecode(raw) as List;
@@ -945,13 +760,13 @@ class _NadeemShellState extends State<NadeemShell> {
         id: 'p1',
         author: 'سارة أحمد',
         timeLabel: 'منذ ساعة',
-        text: 'يوم رائع في الطبيعة — اضغط على القلب للتفاعل أو التعليق أو الحفظ.',
+        text: 'يوم رائع في الطبيعة',
         mediaType: 'image',
         mediaUrl: '',
-        aspectRatio: 1.45,
-        photoEdit: const PhotoEditSpec(filterName: 'nadeem', overlayText: 'نديم', textX: 0.5, textY: 0.8),
-        likes: 128,
-        liked: false,
+        aspectRatio: 1.05,
+        photoEdit: const PhotoEditSpec(cropPreset: '1:1', filterName: 'nadeem', overlayText: 'نديم', textX: 0.5, textY: 0.78),
+        likes: 129,
+        liked: true,
         saved: false,
         comments: ['لقطة رائعة', 'أحسنت'],
       ),
@@ -959,10 +774,10 @@ class _NadeemShellState extends State<NadeemShell> {
         id: 'p2',
         author: 'أحمد محمد',
         timeLabel: 'منذ 3 ساعات',
-        text: 'فيديو عمودي بنسبة 9:16 يعرض بحجمه الطبيعي دون تقييد.',
+        text: 'فيديو عمودي بنسبة 9:16',
         mediaType: 'video',
         mediaUrl: '',
-        aspectRatio: 0.68,
+        aspectRatio: 9 / 16,
         likes: 76,
         liked: false,
         saved: false,
@@ -972,145 +787,7 @@ class _NadeemShellState extends State<NadeemShell> {
   }
 
   Future<void> _savePosts() async {
-    await widget.prefs.setString('nadeem_posts_v2', jsonEncode(_posts.map((e) => e.toMap()).toList()));
-  }
-
-  void _openCreatePostSheet() {
-    final ar = widget.isArabic;
-    final textCtrl = TextEditingController();
-    final urlCtrl = TextEditingController();
-    String mediaType = 'image';
-    double ratio = 1.25;
-    PhotoEditSpec photoEdit = const PhotoEditSpec();
-
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setSheet) => Padding(
-          padding: EdgeInsets.only(
-            left: 16,
-            right: 16,
-            top: 16,
-            bottom: MediaQuery.of(ctx).viewInsets.bottom + 16,
-          ),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(ar ? 'نشر منشور / صورة / فيديو' : 'Create Post', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: textCtrl,
-                  maxLines: 3,
-                  decoration: InputDecoration(
-                    hintText: ar ? 'ما الذي يدور في ذهنك؟' : 'What is on your mind?',
-                    border: const OutlineInputBorder(),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                SegmentedButton<String>(
-                  segments: [
-                    ButtonSegment(value: 'none', label: Text(ar ? 'نص' : 'Text')),
-                    ButtonSegment(value: 'image', label: Text(ar ? 'صورة' : 'Photo')),
-                    ButtonSegment(value: 'video', label: Text(ar ? 'فيديو' : 'Video')),
-                  ],
-                  selected: {mediaType},
-                  onSelectionChanged: (s) => setSheet(() => mediaType = s.first),
-                ),
-                if (mediaType != 'none') ...[
-                  const SizedBox(height: 10),
-                  TextField(
-                    controller: urlCtrl,
-                    decoration: InputDecoration(
-                      labelText: ar ? 'رابط الوسائط (اختياري للمعاينة)' : 'Media URL (optional)',
-                      border: const OutlineInputBorder(),
-                    ),
-                  ),
-                  if (mediaType == 'image') ...[
-                    const SizedBox(height: 10),
-                    OutlinedButton.icon(
-                      icon: const Icon(Icons.auto_fix_high),
-                      label: Text(ar ? 'تعديل الصورة (قص / فلتر / تأثيرات / نص)' : 'Edit Photo'),
-                      onPressed: () {
-                        showModalBottomSheet(
-                          context: context,
-                          isScrollControlled: true,
-                          builder: (_) => PhotoEditorSheet(
-                            imageUrl: urlCtrl.text.trim(),
-                            initialSpec: photoEdit,
-                            isArabic: ar,
-                            onApply: (edited) {
-                              setSheet(() {
-                                photoEdit = edited;
-                                ratio = edited.aspectRatio;
-                              });
-                            },
-                          ),
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 8),
-                    EditedPhotoPreview(imageUrl: urlCtrl.text.trim(), spec: photoEdit),
-                  ] else ...[
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        Text(ar ? 'نسبة العرض للارتفاع:' : 'Aspect ratio:'),
-                        Expanded(
-                          child: Slider(
-                            min: 0.56,
-                            max: 1.9,
-                            value: ratio,
-                            onChanged: (v) => setSheet(() => ratio = v),
-                          ),
-                        ),
-                        Text(ratio.toStringAsFixed(2)),
-                      ],
-                    ),
-                  ],
-                ],
-                const SizedBox(height: 12),
-                GlossSurface(
-                  height: 48,
-                  borderRadius: BorderRadius.circular(12),
-                  child: TextButton(
-                    onPressed: () {
-                      final body = textCtrl.text.trim().isEmpty
-                          ? (ar ? 'منشور جديد في نديم' : 'New NADEEM post')
-                          : textCtrl.text.trim();
-                      setState(() {
-                        _posts.insert(
-                          0,
-                          PostItem(
-                            id: 'p_${DateTime.now().millisecondsSinceEpoch}',
-                            author: ar ? 'سارة أحمد' : 'Sara Ahmed',
-                            timeLabel: ar ? 'الآن' : 'Just now',
-                            text: body,
-                            mediaType: mediaType,
-                            mediaUrl: urlCtrl.text.trim(),
-                            aspectRatio: mediaType == 'image' ? photoEdit.aspectRatio : ratio,
-                            photoEdit: photoEdit,
-                            likes: 0,
-                            liked: false,
-                            saved: false,
-                            comments: [],
-                          ),
-                        );
-                      });
-                      _savePosts();
-                      Navigator.pop(ctx);
-                    },
-                    child: Text(ar ? 'نشر الآن' : 'Publish', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
+    await widget.prefs.setString('nadeem_posts_exact_v1', jsonEncode(_posts.map((e) => e.toMap()).toList()));
   }
 
   void _openCommentsSheet({required String title, required List<String> comments, required ValueChanged<String> onAdd}) {
@@ -1177,6 +854,17 @@ class _NadeemShellState extends State<NadeemShell> {
     );
   }
 
+  Future<void> _shareReel(ReelItem r) async {
+    final ar = widget.isArabic;
+    await Clipboard.setData(ClipboardData(text: 'NADEEM Reel • ${r.author}: ${r.caption}'));
+    setState(() => r.shares += 1);
+    await widget.prefs.setInt('nadeem_reel_shares_${r.id}', r.shares);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(ar ? 'تم نسخ رابط المشاركة' : 'Share link copied')),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final ar = widget.isArabic;
@@ -1211,7 +899,6 @@ class _NadeemShellState extends State<NadeemShell> {
             _savePosts();
           },
         ),
-        onOpenCreate: _openCreatePostSheet,
       ),
       _ReelsTab(
         isArabic: ar,
@@ -1224,6 +911,7 @@ class _NadeemShellState extends State<NadeemShell> {
           setState(() => r.saved = !r.saved);
           await widget.prefs.setBool('nadeem_reel_saved_${r.id}', r.saved);
         },
+        onShare: _shareReel,
         onOpenComments: (r) => _openCommentsSheet(
           title: '${ar ? 'تعليقات الريلز' : 'Reel Comments'} • ${r.author}',
           comments: r.comments,
@@ -1290,7 +978,6 @@ class _HomeFeedTab extends StatelessWidget {
   final ValueChanged<PostItem> onToggleLike;
   final ValueChanged<PostItem> onToggleSave;
   final ValueChanged<PostItem> onOpenComments;
-  final VoidCallback onOpenCreate;
 
   const _HomeFeedTab({
     required this.isArabic,
@@ -1298,61 +985,13 @@ class _HomeFeedTab extends StatelessWidget {
     required this.onToggleLike,
     required this.onToggleSave,
     required this.onOpenComments,
-    required this.onOpenCreate,
   });
 
   @override
   Widget build(BuildContext context) {
-    final ar = isArabic;
-    final stories = [
-      (ar ? 'إضافة' : 'Add', 'قصة جديدة'),
-      ('سارة', 'رحلة الشمال'),
-      ('أحمد', 'إطلالة مسائية'),
-      ('مريم', 'يوميات نديم'),
-    ];
-
     return ListView(
-      padding: const EdgeInsets.only(bottom: 20),
+      padding: const EdgeInsets.only(top: 10, bottom: 20),
       children: [
-        SizedBox(
-          height: 172,
-          child: ListView.separated(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            scrollDirection: Axis.horizontal,
-            itemCount: stories.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 10),
-            itemBuilder: (_, i) => GestureDetector(
-              onTap: i == 0 ? onOpenCreate : null,
-              child: GlossSurface(
-                width: 106,
-                height: 152,
-                borderRadius: BorderRadius.circular(14),
-                child: Padding(
-                  padding: const EdgeInsets.all(8),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      CircleAvatar(
-                        radius: 17,
-                        backgroundColor: Colors.white,
-                        child: Icon(i == 0 ? Icons.add : Icons.person, color: NadeemColors.primary, size: 19),
-                      ),
-                      const Spacer(),
-                      Text(stories[i].$1, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
-                      Text(stories[i].$2, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 11)),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-        ListTile(
-          leading: const CircleAvatar(backgroundColor: NadeemColors.primary, child: Icon(Icons.add_a_photo, color: Colors.white)),
-          title: Text(ar ? 'نشر صورة أو فيديو بحجمه الطبيعي...' : 'Post photo or video...'),
-          onTap: onOpenCreate,
-        ),
-        const Divider(),
         for (final p in posts) ...[
           ListTile(
             leading: const CircleAvatar(backgroundColor: NadeemColors.deep, child: Icon(Icons.person, color: Colors.white)),
@@ -1361,34 +1000,41 @@ class _HomeFeedTab extends StatelessWidget {
           ),
           if (p.mediaType == 'image')
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 14),
               child: EditedPhotoPreview(imageUrl: p.mediaUrl, spec: p.photoEdit),
             )
           else if (p.mediaType == 'video')
-            AspectRatio(
-              aspectRatio: p.aspectRatio.clamp(0.45, 2.2),
-              child: const GlossSurface(
-                child: Center(child: Icon(Icons.play_circle_fill, color: Colors.white, size: 58)),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: AspectRatio(
+                  aspectRatio: 9 / 16,
+                  child: const GlossSurface(
+                    child: Center(child: Icon(Icons.play_circle_fill, color: Colors.white, size: 68)),
+                  ),
+                ),
               ),
             ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             child: Row(
               children: [
-                TextButton.icon(
-                  onPressed: () => onToggleLike(p),
-                  icon: Icon(p.liked ? Icons.favorite : Icons.favorite_border, color: p.liked ? Colors.red : null),
-                  label: Text('${p.likes}'),
+                IconButton(
+                  icon: Icon(p.saved ? Icons.bookmark : Icons.bookmark_border, color: p.saved ? NadeemColors.primary : null),
+                  onPressed: () => onToggleSave(p),
                 ),
+                const Spacer(),
                 TextButton.icon(
                   onPressed: () => onOpenComments(p),
                   icon: const Icon(Icons.chat_bubble_outline),
                   label: Text('${p.comments.length}'),
                 ),
-                const Spacer(),
-                IconButton(
-                  icon: Icon(p.saved ? Icons.bookmark : Icons.bookmark_border, color: p.saved ? NadeemColors.primary : null),
-                  onPressed: () => onToggleSave(p),
+                const SizedBox(width: 6),
+                TextButton.icon(
+                  onPressed: () => onToggleLike(p),
+                  icon: Icon(p.liked ? Icons.favorite : Icons.favorite_border, color: Colors.red),
+                  label: Text('${p.likes}'),
                 ),
               ],
             ),
@@ -1405,6 +1051,7 @@ class _ReelsTab extends StatelessWidget {
   final List<ReelItem> reels;
   final ValueChanged<ReelItem> onToggleLike;
   final ValueChanged<ReelItem> onToggleSave;
+  final ValueChanged<ReelItem> onShare;
   final ValueChanged<ReelItem> onOpenComments;
 
   const _ReelsTab({
@@ -1412,6 +1059,7 @@ class _ReelsTab extends StatelessWidget {
     required this.reels,
     required this.onToggleLike,
     required this.onToggleSave,
+    required this.onShare,
     required this.onOpenComments,
   });
 
@@ -1427,13 +1075,16 @@ class _ReelsTab extends StatelessWidget {
           child: Stack(
             children: [
               Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.play_circle_outline, size: 84, color: Colors.white),
-                    const SizedBox(height: 8),
-                    Text('REEL ${r.duration}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-                  ],
+                child: AspectRatio(
+                  aspectRatio: 9 / 16,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(Icons.play_circle_outline, size: 84, color: Colors.white),
+                      const SizedBox(height: 8),
+                      Text('REEL ${r.duration}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                    ],
+                  ),
                 ),
               ),
               Positioned(
@@ -1468,6 +1119,11 @@ class _ReelsTab extends StatelessWidget {
                       onPressed: () => onToggleSave(r),
                       icon: Icon(r.saved ? Icons.bookmark : Icons.bookmark_border, color: Colors.white, size: 28),
                     ),
+                    IconButton(
+                      onPressed: () => onShare(r),
+                      icon: const Icon(Icons.share_rounded, color: Colors.white, size: 28),
+                    ),
+                    Text('${r.shares}', style: const TextStyle(color: Colors.white)),
                   ],
                 ),
               ),
@@ -1496,34 +1152,37 @@ class _ChatsTab extends StatelessWidget {
     return ListView.separated(
       itemCount: contacts.length,
       separatorBuilder: (_, __) => const Divider(),
-      itemBuilder: (_, i) => ListTile(
-        leading: const CircleAvatar(backgroundColor: NadeemColors.primary, child: Icon(Icons.person, color: Colors.white)),
-        title: Text(contacts[i].$1, style: const TextStyle(fontWeight: FontWeight.bold)),
-        subtitle: Text(contacts[i].$2),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            IconButton(
-              icon: const Icon(Icons.call, color: NadeemColors.primary),
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => _CallScreen(peerName: contacts[i].$1, isVideo: false, prefs: prefs, isArabic: ar)),
+      itemBuilder: (_, i) {
+        final blocked = prefs.getBool('nadeem_blocked_${contacts[i].$1}') ?? false;
+        return ListTile(
+          leading: const CircleAvatar(backgroundColor: NadeemColors.primary, child: Icon(Icons.person, color: Colors.white)),
+          title: Text(contacts[i].$1, style: const TextStyle(fontWeight: FontWeight.bold)),
+          subtitle: Text(blocked ? (ar ? 'مستخدم محظور' : 'Blocked user') : contacts[i].$2),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton(
+                icon: const Icon(Icons.call, color: NadeemColors.primary),
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => _CallScreen(peerName: contacts[i].$1, isVideo: false, prefs: prefs, isArabic: ar)),
+                ),
               ),
-            ),
-            IconButton(
-              icon: const Icon(Icons.videocam, color: NadeemColors.primary),
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => _CallScreen(peerName: contacts[i].$1, isVideo: true, prefs: prefs, isArabic: ar)),
+              IconButton(
+                icon: const Icon(Icons.videocam, color: NadeemColors.primary),
+                onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => _CallScreen(peerName: contacts[i].$1, isVideo: true, prefs: prefs, isArabic: ar)),
+                ),
               ),
-            ),
-          ],
-        ),
-        onTap: () => Navigator.push(
-          context,
-          MaterialPageRoute(builder: (_) => _ChatRoomScreen(peerName: contacts[i].$1, isArabic: ar, prefs: prefs)),
-        ),
-      ),
+            ],
+          ),
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => _ChatRoomScreen(peerName: contacts[i].$1, isArabic: ar, prefs: prefs)),
+          ),
+        );
+      },
     );
   }
 }
@@ -1542,19 +1201,136 @@ class _ChatRoomScreen extends StatefulWidget {
 class _ChatRoomScreenState extends State<_ChatRoomScreen> {
   final _ctrl = TextEditingController();
   late List<String> _msgs;
+  late bool _muted;
+  late bool _disappearing;
+  late bool _blocked;
+  late bool _hideLastSeen;
+  late bool _hideReadReceipts;
 
   @override
   void initState() {
     super.initState();
     _msgs = List<String>.from(widget.prefs.getStringList('nadeem_chat_${widget.peerName}') ?? ['مرحباً بك في نديم!']);
+    _muted = widget.prefs.getBool('nadeem_mute_${widget.peerName}') ?? false;
+    _disappearing = widget.prefs.getBool('nadeem_disappearing_${widget.peerName}') ?? false;
+    _blocked = widget.prefs.getBool('nadeem_blocked_${widget.peerName}') ?? false;
+    _hideLastSeen = widget.prefs.getBool('nadeem_hide_last_seen_${widget.peerName}') ?? false;
+    _hideReadReceipts = widget.prefs.getBool('nadeem_hide_read_${widget.peerName}') ?? false;
   }
 
   Future<void> _send() async {
+    if (_blocked) return;
     final t = _ctrl.text.trim();
     if (t.isEmpty) return;
     setState(() => _msgs.add(t));
     _ctrl.clear();
     await widget.prefs.setStringList('nadeem_chat_${widget.peerName}', _msgs);
+  }
+
+  Future<void> _clearChat() async {
+    setState(() => _msgs.clear());
+    await widget.prefs.setStringList('nadeem_chat_${widget.peerName}', []);
+  }
+
+  void _openPrivacySheet() {
+    final ar = widget.isArabic;
+    showModalBottomSheet(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheet) => SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(ar ? 'خصوصية المحادثة' : 'Chat Privacy', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+                const Divider(),
+                SwitchListTile(
+                  activeThumbColor: NadeemColors.primary,
+                  value: _hideLastSeen,
+                  title: Text(ar ? 'إخفاء آخر ظهور' : 'Hide last seen'),
+                  onChanged: (v) async {
+                    setState(() => _hideLastSeen = v);
+                    setSheet(() {});
+                    await widget.prefs.setBool('nadeem_hide_last_seen_${widget.peerName}', v);
+                  },
+                ),
+                SwitchListTile(
+                  activeThumbColor: NadeemColors.primary,
+                  value: _hideReadReceipts,
+                  title: Text(ar ? 'إخفاء إيصالات القراءة' : 'Hide read receipts'),
+                  onChanged: (v) async {
+                    setState(() => _hideReadReceipts = v);
+                    setSheet(() {});
+                    await widget.prefs.setBool('nadeem_hide_read_${widget.peerName}', v);
+                  },
+                ),
+                SwitchListTile(
+                  activeThumbColor: NadeemColors.primary,
+                  value: _disappearing,
+                  title: Text(ar ? 'الرسائل ذاتية الاختفاء (24 ساعة)' : 'Disappearing messages'),
+                  onChanged: (v) async {
+                    setState(() => _disappearing = v);
+                    setSheet(() {});
+                    await widget.prefs.setBool('nadeem_disappearing_${widget.peerName}', v);
+                  },
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _openSecuritySheet() {
+    final ar = widget.isArabic;
+    showModalBottomSheet(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheet) => SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(ar ? 'أمان المحادثة' : 'Chat Security', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+                const Divider(),
+                ListTile(
+                  leading: const Icon(Icons.verified_user, color: NadeemColors.primary),
+                  title: Text(ar ? 'التشفير التام بين الطرفين' : 'End-to-end encryption'),
+                  subtitle: Text(ar ? 'مفعل • رمز التحقق: ND-9482' : 'Active • ND-9482'),
+                ),
+                SwitchListTile(
+                  activeThumbColor: Colors.red,
+                  value: _blocked,
+                  title: Text(ar ? 'حظر المستخدم' : 'Block user'),
+                  onChanged: (v) async {
+                    setState(() => _blocked = v);
+                    setSheet(() {});
+                    await widget.prefs.setBool('nadeem_blocked_${widget.peerName}', v);
+                  },
+                ),
+                ListTile(
+                  leading: const Icon(Icons.flag_outlined, color: Colors.orange),
+                  title: Text(ar ? 'إبلاغ عن المحادثة' : 'Report conversation'),
+                  onTap: () async {
+                    await widget.prefs.setBool('nadeem_reported_${widget.peerName}', true);
+                    if (!ctx.mounted) return;
+                    Navigator.pop(ctx);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(ar ? 'تم إرسال البلاغ' : 'Report submitted')),
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -1581,6 +1357,39 @@ class _ChatRoomScreenState extends State<_ChatRoomScreen> {
               MaterialPageRoute(builder: (_) => _CallScreen(peerName: widget.peerName, isVideo: true, prefs: widget.prefs, isArabic: ar)),
             ),
           ),
+          PopupMenuButton<String>(
+            icon: const Icon(Icons.more_vert),
+            onSelected: (val) async {
+              if (val == 'mute') {
+                setState(() => _muted = !_muted);
+                await widget.prefs.setBool('nadeem_mute_${widget.peerName}', _muted);
+              } else if (val == 'privacy') {
+                _openPrivacySheet();
+              } else if (val == 'security') {
+                _openSecuritySheet();
+              } else if (val == 'clear') {
+                await _clearChat();
+              }
+            },
+            itemBuilder: (_) => [
+              PopupMenuItem(
+                value: 'mute',
+                child: Text(_muted ? (ar ? 'إلغاء كتم المراسلة' : 'Unmute chat') : (ar ? 'كتم المراسلة' : 'Mute chat')),
+              ),
+              PopupMenuItem(
+                value: 'privacy',
+                child: Text(ar ? 'خصوصية المحادثة' : 'Chat privacy'),
+              ),
+              PopupMenuItem(
+                value: 'security',
+                child: Text(ar ? 'الأمان والحظر' : 'Security & block'),
+              ),
+              PopupMenuItem(
+                value: 'clear',
+                child: Text(ar ? 'مسح المراسلة' : 'Clear chat', style: const TextStyle(color: Colors.red)),
+              ),
+            ],
+          ),
         ],
       ),
       body: Column(
@@ -1590,7 +1399,7 @@ class _ChatRoomScreenState extends State<_ChatRoomScreen> {
               padding: const EdgeInsets.all(12),
               itemCount: _msgs.length,
               itemBuilder: (_, i) => Align(
-                alignment: AlignmentDirectional.centerEnd,
+                alignment: AlignmentDirectional.centerStart,
                 child: Container(
                   margin: const EdgeInsets.symmetric(vertical: 4),
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -1605,13 +1414,17 @@ class _ChatRoomScreenState extends State<_ChatRoomScreen> {
               Expanded(
                 child: TextField(
                   controller: _ctrl,
+                  enabled: !_blocked,
                   decoration: InputDecoration(
-                    hintText: ar ? 'اكتب رسالة...' : 'Type a message...',
+                    hintText: _blocked ? (ar ? 'تم حظر هذا المستخدم' : 'Blocked') : (ar ? 'اكتب رسالة...' : 'Type a message...'),
                     contentPadding: const EdgeInsets.symmetric(horizontal: 14),
                   ),
                 ),
               ),
-              IconButton(icon: const Icon(Icons.send, color: NadeemColors.primary), onPressed: _send),
+              IconButton(
+                icon: const Icon(Icons.send, color: NadeemColors.primary),
+                onPressed: _blocked ? null : _send,
+              ),
             ],
           ),
         ],
@@ -1896,7 +1709,7 @@ class _GroupsAndSettingsTab extends StatelessWidget {
       decoration: BoxDecoration(
         color: isDark ? NadeemColors.darkSurface : Colors.white,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: NadeemColors.primary.withOpacity(0.28)),
+        border: Border.all(color: NadeemColors.primary.withValues(alpha: 0.28)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1922,31 +1735,10 @@ class _GroupsAndSettingsTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ar = isArabic;
-    final groups = [
-      (ar ? 'محبو السفر' : 'Travel Lovers', '125K'),
-      (ar ? 'التقنية والبرمجة' : 'Tech & Code', '98K'),
-      (ar ? 'الصور والفنون' : 'Photo & Art', '76K'),
-    ];
 
     return ListView(
       padding: const EdgeInsets.only(bottom: 24),
       children: [
-        _box(
-          context,
-          title: ar ? 'المجموعات' : 'Groups',
-          icon: Icons.groups,
-          children: [
-            for (final g in groups) ...[
-              ListTile(
-                leading: const CircleAvatar(backgroundColor: NadeemColors.primary, child: Icon(Icons.groups, color: Colors.white)),
-                title: Text(g.$1),
-                subtitle: Text('${g.$2} ${ar ? 'عضو' : 'members'}'),
-                trailing: TextButton(onPressed: () {}, child: Text(ar ? 'انضمام' : 'Join')),
-              ),
-              const Divider(),
-            ],
-          ],
-        ),
         _box(
           context,
           title: ar ? 'المحفوظات (المنشورات والفيديو)' : 'Saved Posts & Reels',
@@ -1996,6 +1788,8 @@ class _GroupsAndSettingsTab extends StatelessWidget {
             _SwitchPref(prefs: prefs, k: 'priv_online', label: ar ? 'إظهار حالة الاتصال' : 'Online status', def: true),
             const Divider(),
             _SwitchPref(prefs: prefs, k: 'priv_read', label: ar ? 'إيصالات قراءة الرسائل' : 'Read receipts', def: true),
+            const Divider(),
+            _SwitchPref(prefs: prefs, k: 'priv_last_seen', label: ar ? 'إظهار آخر ظهور' : 'Last seen', def: true),
           ],
         ),
         _box(
@@ -2006,6 +1800,8 @@ class _GroupsAndSettingsTab extends StatelessWidget {
             _SwitchPref(prefs: prefs, k: 'sec_2fa', label: ar ? 'المصادقة الثنائية' : 'Two-factor auth', def: true),
             const Divider(),
             _SwitchPref(prefs: prefs, k: 'sec_alerts', label: ar ? 'تنبيهات تسجيل الدخول' : 'Login alerts', def: true),
+            const Divider(),
+            _SwitchPref(prefs: prefs, k: 'sec_e2ee', label: ar ? 'تشفير المراسلات التام' : 'End-to-end encryption', def: true),
           ],
         ),
       ],
@@ -2036,7 +1832,7 @@ class _SwitchPrefState extends State<_SwitchPref> {
   @override
   Widget build(BuildContext context) {
     return SwitchListTile(
-      activeColor: NadeemColors.primary,
+      activeThumbColor: NadeemColors.primary,
       value: _val,
       title: Text(widget.label),
       onChanged: (v) async {
@@ -2101,17 +1897,23 @@ class _NotificationsAndRingtonesScreenState extends State<_NotificationsAndRingt
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
             child: Text(ar ? 'نغمة التطبيق' : 'App Ringtone', style: const TextStyle(fontWeight: FontWeight.bold)),
           ),
-          for (final t in tones)
-            RadioListTile<String>(
-              value: t.$1,
-              groupValue: _tone,
-              activeColor: NadeemColors.primary,
-              title: Text(t.$2),
-              secondary: IconButton(icon: const Icon(Icons.volume_up), onPressed: () => _selectTone(t.$1)),
-              onChanged: (v) {
-                if (v != null) _selectTone(v);
-              },
+          RadioGroup<String>(
+            groupValue: _tone,
+            onChanged: (v) {
+              if (v != null) _selectTone(v);
+            },
+            child: Column(
+              children: [
+                for (final t in tones)
+                  RadioListTile<String>(
+                    value: t.$1,
+                    activeColor: NadeemColors.primary,
+                    title: Text(t.$2),
+                    secondary: IconButton(icon: const Icon(Icons.volume_up), onPressed: () => _selectTone(t.$1)),
+                  ),
+              ],
             ),
+          ),
         ],
       ),
     );
