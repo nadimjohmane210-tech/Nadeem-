@@ -135,7 +135,7 @@ class NadeemTheme {
       colorScheme: scheme,
       scaffoldBackgroundColor: NadeemColors.lightBg,
       dividerTheme: DividerThemeData(
-        color: NadeemColors.primary.withValues(alpha: 0.14),
+        color: NadeemColors.primary.withOpacity(0.14),
         thickness: 1,
         space: 1,
       ),
@@ -155,7 +155,7 @@ class NadeemTheme {
       colorScheme: scheme,
       scaffoldBackgroundColor: NadeemColors.darkBg,
       dividerTheme: DividerThemeData(
-        color: NadeemColors.glow.withValues(alpha: 0.16),
+        color: NadeemColors.glow.withOpacity(0.16),
         thickness: 1,
         space: 1,
       ),
@@ -204,8 +204,8 @@ class GlossSurface extends StatelessWidget {
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
                           colors: [
-                            Colors.white.withValues(alpha: isDark ? 0.14 : 0.34),
-                            Colors.white.withValues(alpha: 0.0),
+                            Colors.white.withOpacity(isDark ? 0.14 : 0.34),
+                            Colors.white.withOpacity(0.0),
                           ],
                         ),
                       ),
@@ -238,12 +238,12 @@ class NadeemLogoMark extends StatelessWidget {
               borderRadius: BorderRadius.circular(size * 0.25),
               gradient: nadeemGlossGradient(),
               border: Border.all(
-                color: Colors.white.withValues(alpha: 0.88),
+                color: Colors.white.withOpacity(0.88),
                 width: 2.2,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: NadeemColors.glow.withValues(alpha: 0.55),
+                  color: NadeemColors.glow.withOpacity(0.55),
                   blurRadius: 20,
                   spreadRadius: 1,
                 ),
@@ -1765,7 +1765,7 @@ class _ChatRoomScreenState extends State<_ChatRoomScreen> {
                 ),
                 const Divider(),
                 SwitchListTile(
-                  activeTrackColor: NadeemColors.primary,
+                  activeColor: NadeemColors.primary,
                   value: _hideLastSeen,
                   title: Text(ar ? 'إخفاء آخر ظهور' : 'Hide last seen'),
                   onChanged: (v) async {
@@ -1776,7 +1776,7 @@ class _ChatRoomScreenState extends State<_ChatRoomScreen> {
                   },
                 ),
                 SwitchListTile(
-                  activeTrackColor: NadeemColors.primary,
+                  activeColor: NadeemColors.primary,
                   value: _hideReadReceipts,
                   title: Text(ar ? 'إخفاء إيصالات القراءة' : 'Hide read receipts'),
                   onChanged: (v) async {
@@ -1787,7 +1787,7 @@ class _ChatRoomScreenState extends State<_ChatRoomScreen> {
                   },
                 ),
                 SwitchListTile(
-                  activeTrackColor: NadeemColors.primary,
+                  activeColor: NadeemColors.primary,
                   value: _disappearing,
                   title: Text(
                     ar ? 'الرسائل ذاتية الاختفاء (24 ساعة)' : 'Disappearing messages',
@@ -1835,7 +1835,7 @@ class _ChatRoomScreenState extends State<_ChatRoomScreen> {
                   subtitle: Text(ar ? 'مفعل • رمز التحقق: ND-9482' : 'Active • ND-9482'),
                 ),
                 SwitchListTile(
-                  activeTrackColor: Colors.red,
+                  activeColor: Colors.red,
                   value: _blocked,
                   title: Text(ar ? 'حظر المستخدم' : 'Block user'),
                   onChanged: (v) async {
@@ -2245,7 +2245,7 @@ class _ProfileTabState extends State<_ProfileTab> {
                         child: Icon(
                           Icons.add_a_photo_outlined,
                           size: 42,
-                          color: Colors.white.withValues(alpha: 0.85),
+                          color: Colors.white.withOpacity(0.85),
                         ),
                       ),
               ),
@@ -2466,7 +2466,7 @@ class _NotificationsTabState extends State<_NotificationsTab> {
         ),
         for (final n in widget.items) ...[
           ListTile(
-            tileColor: n.unread ? NadeemColors.primary.withValues(alpha: 0.08) : null,
+            tileColor: n.unread ? NadeemColors.primary.withOpacity(0.08) : null,
             leading: CircleAvatar(
               backgroundColor: NadeemColors.primary,
               child: Icon(n.icon, color: Colors.white),
@@ -2494,25 +2494,23 @@ class _NotificationsTabState extends State<_NotificationsTab> {
             style: const TextStyle(fontWeight: FontWeight.bold),
           ),
         ),
-        RadioGroup<String>(
-          groupValue: _tone,
-          onChanged: (v) {
-            if (v != null) _selectTone(v);
-          },
-          child: Column(
-            children: [
-              for (final t in tones)
-                RadioListTile<String>(
-                  value: t.$1,
-                  activeColor: NadeemColors.primary,
-                  title: Text(t.$2),
-                  secondary: IconButton(
-                    icon: const Icon(Icons.volume_up),
-                    onPressed: () => _selectTone(t.$1),
-                  ),
+        Column(
+          children: [
+            for (final t in tones)
+              RadioListTile<String>(
+                value: t.$1,
+                groupValue: _tone,
+                activeColor: NadeemColors.primary,
+                title: Text(t.$2),
+                secondary: IconButton(
+                  icon: const Icon(Icons.volume_up),
+                  onPressed: () => _selectTone(t.$1),
                 ),
-            ],
-          ),
+                onChanged: (v) {
+                  if (v != null) _selectTone(v);
+                },
+              ),
+          ],
         ),
       ],
     );
@@ -2658,7 +2656,7 @@ class _SettingsHubTabState extends State<_SettingsHubTab> {
               ),
             ),
             SwitchListTile(
-              activeTrackColor: NadeemColors.primary,
+              activeColor: NadeemColors.primary,
               value: ar,
               onChanged: widget.onLanguageChanged,
               title: Text(ar ? 'اللغة العربية (RTL)' : 'Arabic (RTL)'),
@@ -2671,7 +2669,7 @@ class _SettingsHubTabState extends State<_SettingsHubTab> {
             for (var i = 0; i < items.length; i++) ...[
               ListTile(
                 leading: CircleAvatar(
-                  backgroundColor: NadeemColors.primary.withValues(alpha: 0.14),
+                  backgroundColor: NadeemColors.primary.withOpacity(0.14),
                   child: Icon(items[i].$3, color: NadeemColors.primary),
                 ),
                 title: Text(
@@ -2696,7 +2694,7 @@ class _SettingsHubTabState extends State<_SettingsHubTab> {
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: NadeemColors.primary.withValues(alpha: 0.22)),
+        border: Border.all(color: NadeemColors.primary.withOpacity(0.22)),
       ),
       child: Column(children: children),
     );
@@ -3085,7 +3083,7 @@ class _PrefSwitchState extends State<_PrefSwitch> {
   @override
   Widget build(BuildContext context) {
     return SwitchListTile(
-      activeTrackColor: NadeemColors.primary,
+      activeColor: NadeemColors.primary,
       value: _val,
       title: Text(widget.label),
       onChanged: (v) async {
