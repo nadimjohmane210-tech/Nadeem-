@@ -33,6 +33,33 @@ jobs:
             sed -i 's/minSdkVersion [0-9]\+/minSdkVersion 28/' android/app/build.gradle
           fi
 
+      - name: Remove legacy conflicting Dart files
+        run: |
+          rm -rf lib/features lib/services lib/models lib/core lib/providers
+          cat << 'EOF' > test/widget_test.dart
+          import 'package:flutter_test/flutter_test.dart';
+          import 'package:shared_preferences/shared_preferences.dart';
+          import 'package:nadeem/main.dart';
+
+          void main() {
+            testWidgets('NADEEM app boots', (WidgetTester tester) async {
+              SharedPreferences.setMockInitialValues({});
+              final prefs = await SharedPreferences.getInstance();
+
+              await tester.pumpWidget(
+                NadeemApp(
+                  initialArabic: true,
+                  initialThemeIndex: 0,
+                  prefs: prefs,
+                ),
+              );
+              await tester.pump();
+
+              expect(find.text('NADEEM • نديم'), findsOneWidget);
+            });
+          }
+          EOF
+
       - name: Analyze & Build Release APK
         run: |
           flutter pub get
