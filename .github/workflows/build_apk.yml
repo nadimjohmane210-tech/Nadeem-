@@ -1,45 +1,51 @@
-
-name: Build APK
+name: Build NADEEM APK
 
 on:
   workflow_dispatch:
-
-permissions:
-  contents: read
+  push:
+    branches:
+      - main
 
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Setup Java
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
-          distribution: 'zulu'
+          distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.32.8'
+          flutter-version: '3.24.5'
           channel: 'stable'
-          cache: false
 
-      - name: Install dependencies
-        run: flutter pub get
+      - name: Ensure Android project files
+        run: flutter create --org com.example --project-name nadeem --platforms=android .
 
-      - name: Build APK
+      - name: Set minSdkVersion to 28
         run: |
-          flutter build apk --release \
-            --dart-define=SUPABASE_URL=${{ secrets.SUPABASE_URL }} \
-            --dart-define=SUPABASE_ANON_KEY=${{ secrets.SUPABASE_ANON_KEY }}
+          if [ -f android/app/build.gradle.kts ]; then
+            sed -i 's/minSdk = [0-9]\+/minSdk = 28/' android/app/build.gradle.kts
+          elif [ -f android/app/build.gradle ]; then
+            sed -i 's/minSdkVersion [0-9]\+/minSdkVersion 28/' android/app/build.gradle
+          fi
 
-      - name: Upload APK Artifact
+      - name: Analyze & Build Release APK
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter build apk --release
+
+      - name: Verify APK
+        run: |
+          test -s build/app/outputs/flutter-apk/app-release.apk
+          ls -lh build/app/outputs/flutter-apk/app-release.apk
+
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: nadeem-release-apk
           path: build/app/outputs/flutter-apk/app-release.apk
-          if-no-files-found: error
