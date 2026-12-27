@@ -212,10 +212,10 @@ class _NadeemMarkPainter extends CustomPainter {
 }
 
 class PhotoEditSpec {
-  final String cropPreset; // 'free', '1:1', '4:5', '16:9'
-  final String filterName; // 'none', 'nadeem', 'warm', 'bw', 'cinema'
-  final double brightness; // -0.4 .. 0.4
-  final double contrast; // 0.6 .. 1.6
+  final String cropPreset;
+  final String filterName;
+  final double brightness;
+  final double contrast;
   final String overlayText;
   final int overlayColorIndex;
   final double textX;
@@ -611,7 +611,7 @@ class PostItem {
   final String author;
   final String timeLabel;
   final String text;
-  final String mediaType; // 'none', 'image', 'video'
+  final String mediaType;
   final String mediaUrl;
   final double aspectRatio;
   final PhotoEditSpec photoEdit;
@@ -1641,7 +1641,7 @@ class _CallScreenState extends State<_CallScreen> {
     super.initState();
     final ringtone = widget.prefs.getString('nadeem_ringtone') ?? 'pulse';
     if (ringtone != 'silent') {
-      SystemSound.play(SystemSound.alert);
+      SystemSound.play(SystemSoundType.alert);
     }
   }
 
@@ -2069,7 +2069,7 @@ class _NotificationsAndRingtonesScreenState extends State<_NotificationsAndRingt
     setState(() => _tone = key);
     await widget.prefs.setString('nadeem_ringtone', key);
     if (key != 'silent') {
-      SystemSound.play(SystemSound.alert);
+      SystemSound.play(SystemSoundType.alert);
     }
   }
 
