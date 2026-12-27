@@ -15,9 +15,13 @@ void main() {
         await Firebase.initializeApp();
       }
 
-      // تأكد من استيراد ملف التطبيق الرئيسي وتغيير NadeemApp إذا كان اسمه مختلفاً
-      // وإذا كان المشروع يعتمد على Riverpod فاستخدم: ProviderScope(child: NadeemApp())
-      runApp(const NadeemApp());
+      runApp(
+        _CrashDiagnosticApp(
+          error: 'NadeemApp not imported in lib/main.dart',
+          stack: StackTrace.current,
+          stage: 'DiagnosticBoot',
+        ),
+      );
     } catch (e, stack) {
       runApp(_CrashDiagnosticApp(error: e, stack: stack, stage: 'Startup'));
     }
